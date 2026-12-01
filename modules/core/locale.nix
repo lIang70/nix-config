@@ -1,0 +1,37 @@
+{
+  pkgs,
+  lib,
+  ...
+}:
+{
+  time.timeZone = "Asia/Shanghai";
+
+  # English (US) is the system default, so tool output and error messages stay in English.
+  # The zh_CN settings below still drive anything that formats data (dates, numbers,
+  # paper sizes), which keeps local conventions intact.
+  i18n.defaultLocale = "en_US.UTF-8";
+  i18n.extraLocaleSettings = {
+    LC_ADDRESS = "zh_CN.UTF-8";
+    LC_IDENTIFICATION = "zh_CN.UTF-8";
+    LC_MEASUREMENT = "zh_CN.UTF-8";
+    LC_MONETARY = "zh_CN.UTF-8";
+    LC_NAME = "zh_CN.UTF-8";
+    LC_NUMERIC = "zh_CN.UTF-8";
+    LC_PAPER = "zh_CN.UTF-8";
+    LC_TELEPHONE = "zh_CN.UTF-8";
+    LC_TIME = "zh_CN.UTF-8";
+  };
+
+  # Input method: fcitx5 + RIME (works well under Wayland/Hyprland).
+  # `enable = true` + `type` is the post-24.11 spelling; the old `enable = "fcitx5"` string is
+  # deprecated. fcitx5-rime already bundles rime-data, and fcitx5-with-addons brings
+  # fcitx5-gtk / fcitx5-qt / fcitx5-configtool along on its own, so only rime is listed.
+  # After the first login deploy a schema in fcitx5-configtool (Rime -> luna_pinyin etc.)
+  # and toggle it with SUPER+SPACE.
+  i18n.inputMethod = {
+    enable = true;
+    type = "fcitx5";
+    fcitx5.addons = with pkgs; [ fcitx5-rime ];
+    fcitx5.waylandFrontend = true;
+  };
+}

@@ -1,0 +1,17 @@
+# nix build outputs
+result
+result-*
+
+# home-manager backups
+*.bak
+*.hm-bak
+
+# editors
+.direnv/
+.envrc.local
+.idea/
+.vscode/
+*.swp
+
+# macOS
+.DS_Store

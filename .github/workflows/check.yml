@@ -1,0 +1,128 @@
+name: flake-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Weekly run: upstream nixpkgs / home-manager changes can break evaluation of this
+  # configuration; better to find out early than during a rebuild some day.
+  schedule:
+    - cron: "0 3 * * 1"
+
+# A new push to the same branch cancels the previous run
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Discover hosts from the flake instead of hardcoding them: adding a machine in flake.nix
+  # is enough for it to be evaluated here
+  hosts:
+    name: discover hosts
+    runs-on: ubuntu-latest
+    outputs:
+      hosts: ${{ steps.list.outputs.hosts }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: cachix/install-nix-action@v32.1.0
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      # attrNames only forces the attribute set, not the configurations themselves
+      - id: list
+        run: echo "hosts=$(nix eval --json --apply builtins.attrNames .#nixosConfigurations)" >> "$GITHUB_OUTPUT"
+
+  eval:
+    name: eval ${{ matrix.host }}
+    needs: hosts
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ${{ fromJSON(needs.hosts.outputs.hosts) }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: cachix/install-nix-action@v32.1.0
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            accept-flake-config = true
+
+      # Cache /nix: evaluation builds nothing, but the nixpkgs sources have to be fetched
+      # once, and the cache saves a minute or two
+      - uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-${{ runner.os }}-${{ matrix.host }}-${{ hashFiles('flake.lock') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-${{ matrix.host }}-
+
+      # Only host layers that are still the committed `throw` placeholder get the fake
+      # hardware; hosts whose real hardware-configuration.nix is committed are left alone.
+      # See .github/ci/hardware-configuration.nix
+      - name: Inject CI hardware stub where it is still a placeholder
+        run: |
+          set -euo pipefail
+          f="hosts/${{ matrix.host }}/hardware-configuration.nix"
+          if grep -q '^throw' "$f"; then
+            echo "replacing placeholder: $f"
+            cp .github/ci/hardware-configuration.nix "$f"
+          else
+            echo "real hardware config present, not touching: $f"
+          fi
+
+      - name: Evaluate the flake (nixosConfigurations + module merging)
+        run: nix flake check -L --keep-going
+
+      - name: Evaluate toplevel separately (reads better when it fails)
+        run: nix eval --raw .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel.drvPath
+
+  format:
+    name: format (nixfmt-rfc-style)
+    runs-on: ubuntu-latest
+    # If the very first run is red, run `nix fmt` locally, commit, then delete these two lines
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: cachix/install-nix-action@v32.1.0
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-format-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+          restore-prefixes-first-match: nix-format-${{ runner.os }}-
+
+      - name: nixfmt --check
+        run: nix fmt -- --check $(git ls-files '*.nix')
+
+  lint:
+    name: lint (statix / deadnix) advisory
+    runs-on: ubuntu-latest
+    # Advisory only, never blocks a merge
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: cachix/install-nix-action@v32.1.0
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-lint-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+          restore-prefixes-first-match: nix-lint-${{ runner.os }}-
+
+      - name: statix check
+        run: nix run nixpkgs#statix -- check .
+
+      - name: deadnix
+        run: nix run nixpkgs#deadnix -- --fail .

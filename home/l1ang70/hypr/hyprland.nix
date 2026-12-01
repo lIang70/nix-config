@@ -1,0 +1,198 @@
+# The Hyprland configuration itself (home-manager generates ~/.config/hypr/hyprland.conf)
+# Note: use either this file or a hand-written hyprland.conf, never manage both.
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
+  wayland.windowManager.hyprland = {
+    enable = true;
+    # To use the latest Hyprland from a flake instead of nixpkgs:
+    #   1. add a hyprland input in flake.nix (with nixpkgs follows)
+    #   2. package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
+    systemd.enable = true;
+
+    settings = {
+      "$mod" = "SUPER";
+      "$terminal" = "kitty";
+      "$menu" = "wofi --show drun";
+
+      monitor = [ ",preferred,auto,1" ];
+
+      exec-once = [
+        "waybar"
+        # hyprpaper is started by services.hyprpaper as a systemd unit, do not start it here
+        "hypridle"
+        "mako"
+        "fcitx5 -d"
+        "nm-applet --indicator"
+        "wl-paste --type text --watch cliphist store"
+        "wl-paste --type image --watch cliphist store"
+      ];
+
+      env = [
+        "XCURSOR_SIZE,24"
+        "HYPRCURSOR_SIZE,24"
+        "NIXOS_OZONE_WL,1"
+      ];
+
+      general = {
+        gaps_in = 4;
+        gaps_out = 8;
+        border_size = 2;
+        "col.active_border" = "rgba(33ccffee) rgba(00ff99ee) 45deg";
+        "col.inactive_border" = "rgba(595959aa)";
+        layout = "dwindle";
+        resize_on_border = true;
+        allow_tearing = false;
+      };
+
+      decoration = {
+        rounding = 10;
+        active_opacity = 1.0;
+        inactive_opacity = 0.97;
+        blur = {
+          enabled = true;
+          size = 6;
+          passes = 2;
+          vibrancy = 0.1696;
+        };
+        shadow = {
+          enabled = true;
+          range = 12;
+          render_power = 3;
+        };
+      };
+
+      animations = {
+        enabled = true;
+        bezier = [
+          "easeOutQuint, 0.23, 1, 0.32, 1"
+          "easeInOutCubic, 0.65, 0.05, 0.36, 1"
+        ];
+        animation = [
+          "windows, 1, 5, easeOutQuint"
+          "windowsIn, 1, 4, easeOutQuint, popin 85%"
+          "windowsOut, 1, 3, easeInOutCubic, popin 80%"
+          "fade, 1, 6, easeOutQuint"
+          "workspaces, 1, 5, easeOutQuint, slide"
+        ];
+      };
+
+      dwindle = {
+        preserve_split = true;
+        smart_split = false;
+      };
+
+      master.new_status = "master";
+
+      input = {
+        kb_layout = "us";
+        follow_mouse = 1;
+        sensitivity = 0;
+        touchpad = {
+          natural_scroll = true;
+          tap-to-click = true;
+          disable_while_typing = true;
+        };
+      };
+
+      gestures.workspace_swipe = true;
+
+      misc = {
+        force_default_wallpaper = 0;
+        disable_hyprland_logo = true;
+        disable_splash_rendering = true;
+        focus_on_activate = true;
+      };
+
+      # Window rules for common desktop apps
+      # Old-style windowrule syntax (use this for Hyprland < 0.53).
+      # The new form is "float on, match:class pavucontrol"; migrate once the deprecation
+      # warnings get annoying.
+      windowrule = [
+        "float, class:^(pavucontrol)$"
+        "float, class:^(nm-connection-editor)$"
+        "float, class:^(blueman-manager)$"
+        "float, title:^(Picture-in-Picture)$"
+        "size 800 600, class:^(pavucontrol)$"
+        "opacity 0.95 0.85, class:^(kitty)$"
+        "suppressevent maximize, class:.*"
+      ];
+
+      # With multiple monitors, use the real connector names, e.g.:
+      # workspace = [ "1, monitor:DP-1, default:true" ];
+
+      bind = [
+        # basics
+        "$mod, RETURN, exec, $terminal"
+        "$mod, Q, killactive,"
+        "$mod SHIFT, E, exit,"
+        "$mod, D, exec, $menu"
+        "$mod, V, togglefloating,"
+        "$mod, P, pseudo,"
+        "$mod, J, togglesplit,"
+        "$mod, F, fullscreen, 0"
+        "$mod SHIFT, F, fullscreen, 1"
+
+        # focus
+        "$mod, left, movefocus, l"
+        "$mod, right, movefocus, r"
+        "$mod, up, movefocus, u"
+        "$mod, down, movefocus, d"
+        "$mod, H, movefocus, l"
+        "$mod, L, movefocus, r"
+        "$mod, K, movefocus, u"
+
+        # move windows
+        "$mod SHIFT, left, movewindow, l"
+        "$mod SHIFT, right, movewindow, r"
+        "$mod SHIFT, up, movewindow, u"
+        "$mod SHIFT, down, movewindow, d"
+
+        # workspaces
+        "$mod, 1, workspace, 1"
+        "$mod, 2, workspace, 2"
+        "$mod, 3, workspace, 3"
+        "$mod, 4, workspace, 4"
+        "$mod, 5, workspace, 5"
+        "$mod, 6, workspace, 6"
+        "$mod SHIFT, 1, movetoworkspace, 1"
+        "$mod SHIFT, 2, movetoworkspace, 2"
+        "$mod SHIFT, 3, movetoworkspace, 3"
+        "$mod SHIFT, 4, movetoworkspace, 4"
+        "$mod SHIFT, 5, movetoworkspace, 5"
+        "$mod SHIFT, 6, movetoworkspace, 6"
+        "$mod, mouse_down, workspace, e+1"
+        "$mod, mouse_up, workspace, e-1"
+
+        # screenshot / lock screen / clipboard
+        "$mod, S, exec, grim -g \"$(slurp)\" - | satty --filename -"
+        "$mod, A, exec, grim -g \"$(slurp)\" - | wl-copy"
+        "$mod, ESCAPE, exec, hyprlock"
+        "$mod, C, exec, cliphist list | wofi --dmenu | cliphist decode | wl-copy"
+        # input method toggle
+        "$mod, SPACE, exec, fcitx5-remote -t"
+      ];
+
+      binde = [
+        # volume / brightness
+        ", XF86AudioRaiseVolume, exec, wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%+"
+        ", XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+        ", XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+        ", XF86AudioPlay, exec, playerctl play-pause"
+        ", XF86AudioNext, exec, playerctl next"
+        ", XF86AudioPrev, exec, playerctl previous"
+        ", XF86MonBrightnessUp, exec, brightnessctl -q s +10%"
+        ", XF86MonBrightnessDown, exec, brightnessctl -q s 10%-"
+      ];
+
+      bindm = [
+        "$mod, mouse:272, movewindow"
+        "$mod, mouse:273, resizewindow"
+      ];
+    };
+  };
+}
