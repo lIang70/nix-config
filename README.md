@@ -24,7 +24,7 @@ flake.nix                     # entry point: inputs + hostFacts + nixosConfigura
 │   ├── desktop/              #   hyprland session/portal, pipewire, fonts, flatpak
 │   └── profiles/             #   feature switches: my.dev.enable / my.gaming.enable
 ├── home/l1ang70/             # user layer (home-manager)
-│   ├── default.nix           #   user packages, fish, git, mako, cliphist
+│   ├── default.nix           #   user packages, fish, ghostty, git, nvim link, mako
 │   ├── starship.toml         #   prompt config (ported from macOS)
 │   ├── hypr/                 #   the Hyprland config itself + hypridle + hyprpaper
 │   └── waybar.nix
@@ -146,8 +146,12 @@ A rollback only covers system generations — it **cannot** roll back your own f
 |---|---|---|
 | `hosts` | `nix eval --json --apply builtins.attrNames .#nixosConfigurations` → the matrix for `eval` | yes |
 | `eval <host>` | injects the fake hardware for hosts that are still a placeholder → `nix flake check` → a separate eval of `toplevel.drvPath` | yes |
-| `format` | `nixfmt --check` (currently `continue-on-error`; once it is green, drop those two lines in the workflow) | not yet |
-| `lint` | `statix` / `deadnix`, advisory only | no |
+| `format` | `nixfmt --check` | yes |
+| `lint` | `statix` / `deadnix` | yes |
+| `ci` | aggregate: fails unless `hosts`, `eval`, `format` and `lint` all succeeded | yes (the only required check) |
+
+Branch protection on `main` requires the single check `ci`, not individual job names: the
+`eval` matrix grows with every host in `flake.nix`, so a list of job names would go stale.
 
 The host list is **derived from the flake**, so a new `nixosConfigurations.<name>` shows up in CI
 without touching the workflow. Each matrix job only runs the hardware-stub injection when

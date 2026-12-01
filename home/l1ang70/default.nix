@@ -1,5 +1,6 @@
 # User layer: dotfiles / user packages / the Hyprland configuration itself all live here
 {
+  inputs,
   pkgs,
   ...
 }:
@@ -52,6 +53,12 @@
   # `docker-compose` binary on PATH, so expose it where the CLI looks for user plugins
   home.file.".docker/cli-plugins/docker-compose".source =
     "${pkgs.docker-compose}/libexec/docker/cli-plugins/docker-compose";
+
+  # Neovim: the LazyVim configuration lives in its own repo (flake input neovim-config) and
+  # is linked in read-only. lazy.nvim still installs plugins at runtime into
+  # ~/.local/share/nvim, which stays writable; only `:Lazy update` cannot rewrite the
+  # committed lazy-lock.json.
+  xdg.configFile."nvim".source = inputs.neovim-config;
 
   # GTK apps inherit the same typeface as the terminal (also what wofi picks up, since it
   # has no stylesheet)
