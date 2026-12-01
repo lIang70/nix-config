@@ -3,7 +3,6 @@
 # i226-V ASPM workaround below.
 {
   pkgs,
-  lib,
   ...
 }:
 {

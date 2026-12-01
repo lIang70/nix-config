@@ -21,9 +21,7 @@
 
   outputs =
     {
-      self,
       nixpkgs,
-      nixos-hardware,
       home-manager,
       ...
     }@inputs:
@@ -49,10 +47,12 @@
           # Bring home-manager into the system layer
           home-manager.nixosModules.home-manager
           {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "bak";
-            home-manager.extraSpecialArgs = { inherit inputs hostFacts; };
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              backupFileExtension = "bak";
+              extraSpecialArgs = { inherit inputs hostFacts; };
+            };
           }
         ];
       };

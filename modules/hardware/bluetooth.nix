@@ -1,9 +1,4 @@
-{
-  pkgs,
-  lib,
-  ...
-}:
-{
+_: {
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = false;

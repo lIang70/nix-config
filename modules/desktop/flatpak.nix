@@ -1,7 +1,6 @@
 # Flatpak (Flathub apps). The runtime is provided here; the xdg-desktop-portal wiring
 # comes from modules/desktop/hyprland.nix, so Flathub GUIs work under Wayland.
-{ ... }:
-{
+_: {
   services.flatpak.enable = true;
 
   # Add Flathub once, as your user:

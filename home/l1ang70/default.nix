@@ -1,8 +1,6 @@
 # User layer: dotfiles / user packages / the Hyprland configuration itself all live here
 {
-  config,
   pkgs,
-  inputs,
   ...
 }:
 {
@@ -50,78 +48,13 @@
     ];
   };
 
-  programs.home-manager.enable = true;
-
   # `docker compose` (the v2 plugin form): the docker-compose package only puts the
   # `docker-compose` binary on PATH, so expose it where the CLI looks for user plugins
   home.file.".docker/cli-plugins/docker-compose".source =
     "${pkgs.docker-compose}/libexec/docker/cli-plugins/docker-compose";
 
-  # ---------- shell ----------
-  # Fish, with the interactive setup ported from the macOS dotfiles: the parts that were
-  # Homebrew/Docker/OrbStack specific are gone, the rest is behaviour-identical.
-  programs.fish = {
-    enable = true;
-
-    shellAliases = {
-      ll = "eza -alh --group-directories-first";
-      lt = "eza --tree --level=2";
-      rebuild = "sudo nixos-rebuild switch --flake ~/nix-config#maco";
-      update = "nix flake update --flake ~/nix-config && sudo nixos-rebuild switch --flake ~/nix-config#maco";
-      gc = "sudo nix-collect-garbage --delete-older-than 14d";
-    };
-
-    # Wrapped in `status is-interactive` by home-manager.
-    # starship / zoxide / fzf / direnv hooks are injected by their own programs.* modules,
-    # so they are deliberately not sourced here.
-    interactiveShellInit = ''
-      # No greeting
-      set -g fish_greeting
-
-      # Go
-      set -gx GOPATH $HOME/Tools/go
-      set -gx GOPROXY https://goproxy.cn,https://goproxy.io,direct
-
-      # PATH
-      fish_add_path -g $HOME/bin $GOPATH/bin $HOME/.local/bin
-
-      # Rust (cargo)
-      if test -d $HOME/.cargo/bin
-          fish_add_path -g $HOME/.cargo/bin
-      end
-
-      # pyenv / fnm: only wired up when they happen to be installed
-      if type -q pyenv
-          set -gx PYENV_ROOT $HOME/.pyenv
-          test -d $PYENV_ROOT/bin; and fish_add_path -g $PYENV_ROOT/bin
-          pyenv init - | source
-          pyenv virtualenv-init - | source
-      end
-
-      if type -q fnm
-          fnm env --use-on-cd | source
-      end
-    '';
-  };
-
-  # ---------- terminal ----------
-  # Ghostty, ported from the macOS config
-  # (~/Library/Application Support/com.mitchellh.ghostty/config): same font, size,
-  # theme and translucency. shell-integration is fish here, not zsh.
-  programs.ghostty = {
-    enable = true;
-    enableFishIntegration = true;
-    settings = {
-      font-family = "Maple Mono NF CN";
-      font-size = 14;
-      theme = "Catppuccin Mocha";
-      # Pure translucency, no blur: no compositor effect, so it costs almost nothing
-      background-opacity = "0.92";
-      shell-integration = "fish";
-    };
-  };
-
-  # GTK apps inherit the same typeface (also what wofi picks up, since it has no stylesheet)
+  # GTK apps inherit the same typeface as the terminal (also what wofi picks up, since it
+  # has no stylesheet)
   gtk = {
     enable = true;
     font = {
@@ -130,61 +63,133 @@
     };
   };
 
-  # Prompt: config comes from starship.toml next to this file (ported from macOS)
-  programs.starship = {
-    enable = true;
-    settings = builtins.fromTOML (builtins.readFile ./starship.toml);
-  };
+  # Every programs.* lives in this one attribute set: statix flags a repeated top-level key,
+  # and the section comments below keep it readable
+  programs = {
+    home-manager.enable = true;
 
-  # ---------- git ----------
-  programs.git = {
-    enable = true;
-    settings = {
-      user.name = "l1ang70";
-      user.email = "gog_017@outlook.com";
-      init.defaultBranch = "main";
-      pull.rebase = true;
-      push.autoSetupRemote = true;
-      core.editor = "nvim";
-      diff.colorMoved = "zebra";
+    # ---------- shell ----------
+    # Fish, with the interactive setup ported from the macOS dotfiles: the parts that were
+    # Homebrew/Docker/OrbStack specific are gone, the rest is behaviour-identical.
+    fish = {
+      enable = true;
+
+      shellAliases = {
+        ll = "eza -alh --group-directories-first";
+        lt = "eza --tree --level=2";
+        rebuild = "sudo nixos-rebuild switch --flake ~/nix-config#maco";
+        update = "nix flake update --flake ~/nix-config && sudo nixos-rebuild switch --flake ~/nix-config#maco";
+        gc = "sudo nix-collect-garbage --delete-older-than 14d";
+      };
+
+      # Wrapped in `status is-interactive` by home-manager.
+      # starship / zoxide / fzf / direnv hooks are injected by their own programs.* modules,
+      # so they are deliberately not sourced here.
+      interactiveShellInit = ''
+        # No greeting
+        set -g fish_greeting
+
+        # Go
+        set -gx GOPATH $HOME/Tools/go
+        set -gx GOPROXY https://goproxy.cn,https://goproxy.io,direct
+
+        # PATH
+        fish_add_path -g $HOME/bin $GOPATH/bin $HOME/.local/bin
+
+        # Rust (cargo)
+        if test -d $HOME/.cargo/bin
+            fish_add_path -g $HOME/.cargo/bin
+        end
+
+        # pyenv / fnm: only wired up when they happen to be installed
+        if type -q pyenv
+            set -gx PYENV_ROOT $HOME/.pyenv
+            test -d $PYENV_ROOT/bin; and fish_add_path -g $PYENV_ROOT/bin
+            pyenv init - | source
+            pyenv virtualenv-init - | source
+        end
+
+        if type -q fnm
+            fnm env --use-on-cd | source
+        end
+      '';
     };
-  };
 
-  # ---------- other CLI ----------
-  # The system-level direnv switch lives in modules/profiles/dev.nix; the fish hook and
-  # nix-direnv wiring have to be done per user, so they are enabled again here
-  programs.direnv = {
-    enable = true;
-    nix-direnv.enable = true;
-  };
+    # ---------- terminal ----------
+    # Ghostty, ported from the macOS config
+    # (~/Library/Application Support/com.mitchellh.ghostty/config): same font, size,
+    # theme and translucency. shell-integration is fish here, not zsh.
+    ghostty = {
+      enable = true;
+      enableFishIntegration = true;
+      settings = {
+        font-family = "Maple Mono NF CN";
+        font-size = 14;
+        theme = "Catppuccin Mocha";
+        # Pure translucency, no blur: no compositor effect, so it costs almost nothing
+        background-opacity = "0.92";
+        shell-integration = "fish";
+      };
+    };
 
-  programs.fzf = {
-    enable = true;
-    enableFishIntegration = true;
-  };
+    # Prompt: config comes from starship.toml next to this file (ported from macOS)
+    starship = {
+      enable = true;
+      settings = builtins.fromTOML (builtins.readFile ./starship.toml);
+    };
 
-  programs.zoxide = {
-    enable = true;
-    enableFishIntegration = true;
-  };
+    # ---------- git ----------
+    git = {
+      enable = true;
+      settings = {
+        user.name = "l1ang70";
+        user.email = "gog_017@outlook.com";
+        init.defaultBranch = "main";
+        pull.rebase = true;
+        push.autoSetupRemote = true;
+        core.editor = "nvim";
+        diff.colorMoved = "zebra";
+      };
+    };
 
-  programs.bat.enable = true;
-  programs.eza.enable = true;
-  programs.htop.enable = true;
+    # ---------- other CLI ----------
+    # The system-level direnv switch lives in modules/profiles/dev.nix; the fish hook and
+    # nix-direnv wiring have to be done per user, so they are enabled again here
+    direnv = {
+      enable = true;
+      nix-direnv.enable = true;
+    };
+
+    fzf = {
+      enable = true;
+      enableFishIntegration = true;
+    };
+
+    zoxide = {
+      enable = true;
+      enableFishIntegration = true;
+    };
+
+    bat.enable = true;
+    eza.enable = true;
+    htop.enable = true;
+  };
 
   # ---------- misc ----------
-  # mako notifications (used by Hyprland)
-  services.mako = {
-    enable = true;
-    settings = {
-      # `defaultTimeout` was renamed to this; the old name only warns now
-      default-timeout = 8000;
-      anchor = "top-right";
-      margin = "8";
-      width = "360";
+  services = {
+    # mako notifications (used by Hyprland)
+    mako = {
+      enable = true;
+      settings = {
+        # `defaultTimeout` was renamed to this; the old name only warns now
+        default-timeout = 8000;
+        anchor = "top-right";
+        margin = "8";
+        width = "360";
+      };
     };
-  };
 
-  # Clipboard history
-  services.cliphist.enable = true;
+    # Clipboard history
+    cliphist.enable = true;
+  };
 }

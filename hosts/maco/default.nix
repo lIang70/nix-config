@@ -2,8 +2,6 @@
 # Everything real lives in modules/, so adding a second machine is just a different
 # assembly list plus its own hardware-configuration.nix.
 {
-  lib,
-  pkgs,
   hostFacts,
   ...
 }:

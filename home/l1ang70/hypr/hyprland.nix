@@ -1,12 +1,6 @@
 # The Hyprland configuration itself (home-manager generates ~/.config/hypr/hyprland.conf)
 # Note: use either this file or a hand-written hyprland.conf, never manage both.
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
-{
+_: {
   wayland.windowManager.hyprland = {
     enable = true;
     # To use the latest Hyprland from a flake instead of nixpkgs:

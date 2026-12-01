@@ -2,7 +2,6 @@
 # The Hyprland configuration itself lives in home/l1ang70/hypr/.
 {
   pkgs,
-  lib,
   hostFacts,
   ...
 }:
@@ -19,21 +18,30 @@
   };
 
   # No display manager; log in on a TTY and run `Hyprland` (or use greetd/tuigreet)
-  services.greetd = {
-    enable = true;
-    settings = {
-      default_session = {
-        # With withUWSM the recommended form is:
-        #   command = "${pkgs.uwsm}/bin/uwsm start -S -F hyprland-uwsm.desktop";
-        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd Hyprland";
-        user = "greeter";
+  # Wayland essentials (polkit/keyring) sit in the same attribute set as the services below
+  services = {
+    greetd = {
+      enable = true;
+      settings = {
+        default_session = {
+          # With withUWSM the recommended form is:
+          #   command = "${pkgs.uwsm}/bin/uwsm start -S -F hyprland-uwsm.desktop";
+          command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd Hyprland";
+          user = "greeter";
+        };
       };
     };
+
+    gnome.gnome-keyring.enable = true; # browser/ssh/git credentials
+    dbus.enable = true;
+    libinput.enable = true;
+    udisks2.enable = true;
+
+    # Power button/lid handling only matters on a machine with a battery or a lid, so it is
+    # driven by the hostFacts passed in from flake.nix (maco is a mini PC: no UPower)
+    upower.enable = hostFacts.laptop;
   };
 
-  # Wayland essentials
-  security.polkit.enable = true;
-  services.gnome.gnome-keyring.enable = true; # browser/ssh/git credentials
   xdg.portal = {
     enable = true;
     extraPortals = with pkgs; [
@@ -52,13 +60,7 @@
     };
   };
 
-  services.dbus.enable = true;
-  services.libinput.enable = true;
-  services.udisks2.enable = true;
-
-  # Power button/lid handling only matters on a machine with a battery or a lid, so it is
-  # driven by the hostFacts passed in from flake.nix (maco is a mini PC: no UPower)
-  services.upower.enable = hostFacts.laptop;
+  security.polkit.enable = true;
 
   # Touchpad gestures / clipboard / screenshot toolchain
   environment.systemPackages = with pkgs; [

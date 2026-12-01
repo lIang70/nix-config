@@ -2,8 +2,6 @@
 # Machines with an Intel CPU import ../../modules/hardware/cpu/intel.nix instead.
 {
   inputs,
-  pkgs,
-  lib,
   ...
 }:
 {
