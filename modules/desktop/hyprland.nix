@@ -41,8 +41,14 @@
       xdg-desktop-portal-hyprland
     ];
     config = {
-      common.default = [ "hyprland" "gtk" ];
-      hyprland.default = [ "hyprland" "gtk" ];
+      common.default = [
+        "hyprland"
+        "gtk"
+      ];
+      hyprland.default = [
+        "hyprland"
+        "gtk"
+      ];
     };
   };
 
