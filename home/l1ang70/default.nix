@@ -20,7 +20,7 @@
       EDITOR = "nvim";
       VISUAL = "nvim";
       BROWSER = "chromium";
-      TERMINAL = "kitty";
+      TERMINAL = "ghostty";
     };
 
     sessionPath = [
@@ -30,9 +30,7 @@
 
     packages = with pkgs; [
       # terminal / launcher
-      kitty
       wofi
-      alacritty
       # browser
       chromium
       # media / documents
@@ -108,6 +106,32 @@
     '';
   };
 
+  # ---------- terminal ----------
+  # Ghostty, ported from the macOS config
+  # (~/Library/Application Support/com.mitchellh.ghostty/config): same font, size,
+  # theme and translucency. shell-integration is fish here, not zsh.
+  programs.ghostty = {
+    enable = true;
+    enableFishIntegration = true;
+    settings = {
+      font-family = "Maple Mono NF CN";
+      font-size = 14;
+      theme = "Catppuccin Mocha";
+      # Pure translucency, no blur: no compositor effect, so it costs almost nothing
+      background-opacity = "0.92";
+      shell-integration = "fish";
+    };
+  };
+
+  # GTK apps inherit the same typeface (also what wofi picks up, since it has no stylesheet)
+  gtk = {
+    enable = true;
+    font = {
+      name = "Maple Mono NF CN";
+      size = 12;
+    };
+  };
+
   # Prompt: config comes from starship.toml next to this file (ported from macOS)
   programs.starship = {
     enable = true;
@@ -154,8 +178,9 @@
   # mako notifications (used by Hyprland)
   services.mako = {
     enable = true;
-    defaultTimeout = 8000;
     settings = {
+      # `defaultTimeout` was renamed to this; the old name only warns now
+      default-timeout = 8000;
       anchor = "top-right";
       margin = "8";
       width = "360";

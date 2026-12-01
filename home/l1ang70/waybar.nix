@@ -98,7 +98,7 @@
 
     style = ''
       * {
-        font-family: "JetBrainsMono Nerd Font", "Noto Sans CJK SC", sans-serif;
+        font-family: "Maple Mono NF CN", "Noto Sans CJK SC", sans-serif;
         font-size: 13px;
         border: none;
         border-radius: 0;

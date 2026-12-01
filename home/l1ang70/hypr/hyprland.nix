@@ -16,7 +16,7 @@
 
     settings = {
       "$mod" = "SUPER";
-      "$terminal" = "kitty";
+      "$terminal" = "ghostty";
       "$menu" = "wofi --show drun";
 
       monitor = [ ",preferred,auto,1" ];
@@ -118,7 +118,9 @@
         "float, class:^(blueman-manager)$"
         "float, title:^(Picture-in-Picture)$"
         "size 800 600, class:^(pavucontrol)$"
-        "opacity 0.95 0.85, class:^(kitty)$"
+        # Ghostty already draws its own 0.92 translucent background (see programs.ghostty),
+        # so this only dims unfocused windows instead of stacking a second transparency
+        "opacity 1.0 0.85, class:^(com\.mitchellh\.ghostty)$"
         "suppressevent maximize, class:.*"
       ];
 
