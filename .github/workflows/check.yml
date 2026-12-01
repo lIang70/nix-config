@@ -85,8 +85,6 @@ jobs:
   format:
     name: format (nixfmt-rfc-style)
     runs-on: ubuntu-latest
-    # If the very first run is red, run `nix fmt` locally, commit, then delete these two lines
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v5
 
@@ -126,3 +124,28 @@ jobs:
 
       - name: deadnix
         run: nix run nixpkgs#deadnix -- --fail .
+
+  # The single check branch protection requires. `eval` is a dynamic matrix (one job per
+  # host discovered from the flake), so requiring individual job names would go stale as
+  # soon as a host is added; requiring this aggregate instead covers every host forever.
+  ci:
+    name: ci
+    # always(): a failed dependency must be reported here, otherwise the required check
+    # would stay pending instead of turning red
+    if: always()
+    needs: [hosts, eval, format]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that every needed job succeeded
+        run: |
+          set -euo pipefail
+          echo "discover hosts: ${{ needs.hosts.result }}"
+          echo "eval: ${{ needs.eval.result }}"
+          echo "format: ${{ needs.format.result }}"
+          # lint is advisory (continue-on-error) and deliberately not gated here
+          for r in "${{ needs.hosts.result }}" "${{ needs.eval.result }}" "${{ needs.format.result }}"; do
+            if [ "$r" != "success" ]; then
+              echo "::error::a required job did not succeed"
+              exit 1
+            fi
+          done
