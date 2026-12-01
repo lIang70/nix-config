@@ -174,6 +174,7 @@
         "$mod, S, exec, grim -g \"$(slurp)\" - | satty --filename -"
         "$mod, A, exec, grim -g \"$(slurp)\" - | wl-copy"
         "$mod, ESCAPE, exec, hyprlock"
+        "$mod SHIFT, ESCAPE, exec, wlogout"
         "$mod, C, exec, cliphist list | wofi --dmenu | cliphist decode | wl-copy"
         # input method toggle
         "$mod, SPACE, exec, fcitx5-remote -t"

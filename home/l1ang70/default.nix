@@ -38,14 +38,12 @@
       imv
       zathura
       # utilities
-      starship
+      # starship / bat / eza / zoxide are not listed here on purpose: their
+      # programs.*.enable options below already install them
       fastfetch
       btop
       lazygit
       tealdeer
-      bat
-      eza
-      zoxide
       wlogout
       # shell
       fish
