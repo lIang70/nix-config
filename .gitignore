@@ -1,17 +1,24 @@
-# nix build outputs
-result
-result-*
+# Whitelist mode: everything is ignored unless it is explicitly re-allowed below.
+# A new top-level file therefore has to be added here before it can be committed.
+/*
+!/.gitignore
+!/.github/
+!/assets/
+!/home/
+!/hosts/
+!/modules/
+!/README.md
+!/flake.lock
+!/flake.nix
 
-# home-manager backups
-*.bak
-*.hm-bak
-
-# editors
+# Junk stays ignored even inside the allowed tree (last matching rule wins)
+.DS_Store
+**/*.bak
+**/*.hm-bak
+**/*.swp
 .direnv/
 .envrc.local
 .idea/
 .vscode/
-*.swp
-
-# macOS
-.DS_Store
+/result
+/result-*
