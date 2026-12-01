@@ -19,7 +19,7 @@
     sessionVariables = {
       EDITOR = "nvim";
       VISUAL = "nvim";
-      BROWSER = "firefox";
+      BROWSER = "chromium";
       TERMINAL = "kitty";
     };
 
@@ -33,13 +33,10 @@
       kitty
       wofi
       alacritty
-      # browsers
-      firefox
+      # browser
       chromium
-      # daily use
-      obsidian
+      # media / documents
       vlc
-      mpv
       imv
       zathura
       # utilities
