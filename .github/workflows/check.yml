@@ -102,10 +102,8 @@ jobs:
         run: nix fmt -- --check $(git ls-files '*.nix')
 
   lint:
-    name: lint (statix / deadnix) advisory
+    name: lint (statix / deadnix)
     runs-on: ubuntu-latest
-    # Advisory only, never blocks a merge
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v5
 
@@ -133,7 +131,7 @@ jobs:
     # always(): a failed dependency must be reported here, otherwise the required check
     # would stay pending instead of turning red
     if: always()
-    needs: [hosts, eval, format]
+    needs: [hosts, eval, format, lint]
     runs-on: ubuntu-latest
     steps:
       - name: Check that every needed job succeeded
@@ -142,8 +140,8 @@ jobs:
           echo "discover hosts: ${{ needs.hosts.result }}"
           echo "eval: ${{ needs.eval.result }}"
           echo "format: ${{ needs.format.result }}"
-          # lint is advisory (continue-on-error) and deliberately not gated here
-          for r in "${{ needs.hosts.result }}" "${{ needs.eval.result }}" "${{ needs.format.result }}"; do
+          echo "lint: ${{ needs.lint.result }}"
+          for r in "${{ needs.hosts.result }}" "${{ needs.eval.result }}" "${{ needs.format.result }}" "${{ needs.lint.result }}"; do
             if [ "$r" != "success" ]; then
               echo "::error::a required job did not succeed"
               exit 1
