@@ -36,6 +36,27 @@
       vlc
       imv
       zathura
+      # media toolbox
+      aria2
+      yt-dlp
+      ffmpeg
+      imagemagick
+      ghostscript
+      # OCR. Plain tesseract ships only the English traineddata, so add Chinese here
+      (tesseract.override {
+        enableLanguages = [
+          "eng"
+          "chi_sim"
+        ];
+      })
+      # terminal / archive helpers
+      chafa
+      viu
+      tree
+      _7zz # 7-Zip (nixpkgs has no `sevenzip` attr)
+      # proxy GUI (Clash Meta / mihomo core)
+      clash-verge-rev
+      mihomo
       # utilities
       # starship / bat / eza / zoxide are not listed here on purpose: their
       # programs.*.enable options below already install them

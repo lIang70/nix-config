@@ -16,6 +16,8 @@
       gnumake
       cmake
       pkg-config
+      autoconf # still needed to generate configure scripts for older C projects
+      lld # noticeably faster than GNU ld for Rust/C++ links
       # Rust: stable toolchain as shipped by nixpkgs. Need a pinned version or nightly?
       # Use fenix / rust-overlay inside a devshell instead of changing this list.
       rustc
@@ -40,6 +42,26 @@
       neovim
       direnv
       nix-direnv
+      # git / GitHub
+      gh
+      git-lfs
+      # docs: self-contained LaTeX engine (fetches its bundle on first run); pairs with
+      # zathura for PDF preview
+      tectonic
+      # code / data tooling
+      ast-grep
+      buf
+      jless
+      z3
+      # containers / cluster
+      kubectl
+      lazydocker
+      # packaging / release plumbing
+      nsis # binaries: makensis / nsis, for Windows installers
+      upx
+      sshpass
+      # agent CLIs (pi is the one driven from this repo; drop the line if unused)
+      pi-coding-agent
       # containers
       docker-compose
       distrobox
