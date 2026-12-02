@@ -80,6 +80,21 @@ jobs:
             fi
           done
 
+      # A host that forgets `home-manager.users.<name> = import ./home/<name>` still
+      # evaluates fine and boots - it just has no ghostty, no Hyprland config and no fish
+      # aliases. That is invisible in review, so assert it here.
+      - name: Every host wires up the user layer
+        run: |
+          set -euo pipefail
+          map=$(nix eval --json --apply \
+            'cfgs: builtins.mapAttrs (_: c: builtins.attrNames c.config.home-manager.users) cfgs' \
+            .#nixosConfigurations)
+          echo "$map"
+          if echo "$map" | jq -e 'any(.[]; length == 0)' >/dev/null; then
+            echo "::error::a host defines no home-manager user, so it would boot without the user layer"
+            exit 1
+          fi
+
       # --no-build: this job only evaluates. `checks.*` would otherwise boot the VM below,
       # which belongs to the vm-smoke job
       - name: Evaluate the flake (nixosConfigurations + module merging)

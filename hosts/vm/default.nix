@@ -33,6 +33,10 @@
 
   networking.hostName = hostFacts.name;
 
+  # Same user layer as maco. Without this the VM would boot a bare system: no ghostty, no
+  # hyprland/waybar config, no fish aliases - all of that lives in home/.
+  home-manager.users.l1ang70 = import ../../home/l1ang70;
+
   # The generated hardware-configuration.nix never contains a boot loader, so a VM has to
   # be told which one to use or evaluation stops with "You must set
   # boot.loader.grub.devices". mkDefault keeps it overridable: if this VM was installed
