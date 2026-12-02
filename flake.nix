@@ -158,12 +158,11 @@
 
           my.dev.enable = true;
 
-          # The greeter would restart-loop in here: cage needs a usable DRM/GPU device and the
-          # test VM has none. Only the unit is neutered - services.greetd itself has to stay
-          # enabled, because programs.regreet reads its default_session.user at evaluation
-          # time. The files we assert on (/etc/greetd/*, /etc/pam.d/hyprlock) are generated
-          # regardless.
-          systemd.services.greetd.enable = lib.mkForce false;
+          # cage needs a usable DRM/GPU device and the test VM has none, so the greeter would
+          # restart-loop. Replace its command with something harmless instead of disabling the
+          # unit: the assertions below want to inspect the real unit (its environment decides
+          # whether ReGreet can find the Hyprland session at all).
+          services.greetd.settings.default_session.command = lib.mkForce "sleep infinity";
 
           # profiles/dev.nix also enables the Docker daemon. Nested Docker only slows the
           # VM down (it restart-loops without a proper cgroup setup) and nothing here
@@ -272,6 +271,16 @@
           lock_conf = machine.succeed("cat /home/l1ang70/.config/hypr/hyprlock.conf")
           assert "path=/etc/wallpaper" in lock_conf, lock_conf
           assert "input-field" in lock_conf, lock_conf
+
+          # ReGreet can only start a session it can see: the desktop file has to be in
+          # /run/current-system/sw/share, and greetd's unit has to carry that dir in
+          # XDG_DATA_DIRS (it inherits nothing from environment.sessionVariables).
+          machine.succeed(
+              "test -f /run/current-system/sw/share/wayland-sessions/hyprland.desktop"
+          )
+          machine.wait_for_unit("greetd.service")
+          unit = machine.succeed("systemctl cat greetd.service")
+          assert "XDG_DATA_DIRS=/run/current-system/sw/share" in unit, unit
 
           # waybar's IME indicator is the VM-friendly way to toggle fcitx5: the module must
           # be there and its script must emit the JSON waybar expects

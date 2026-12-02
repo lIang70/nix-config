@@ -17,6 +17,13 @@ let
   };
 in
 {
+  # greetd starts before any user session exists, so it inherits none of the environment
+  # that environment.sessionVariables provides. ReGreet looks for sessions in
+  # $XDG_DATA_DIRS/wayland-sessions, so without this it finds an empty list: logging in then
+  # just drops you into a bare shell on the VT instead of starting Hyprland. The same
+  # variable is what lets it find the GTK theme, icon theme and cursor installed below.
+  systemd.services.greetd.environment.XDG_DATA_DIRS = "/run/current-system/sw/share";
+
   programs.regreet = {
     enable = true;
 
