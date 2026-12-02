@@ -313,6 +313,12 @@
           # yazi is a home-manager package, so it lives on the user's profile, not in
           # /run/current-system/sw - hence `su -` here while the tools above are system-wide
           machine.succeed("su - l1ang70 -c 'yazi --version'")
+          # cc-switch is the AppImage wrapper from pkgs/cc-switch
+          machine.succeed("su - l1ang70 -c 'command -v cc-switch'")
+          machine.succeed(
+              "su - l1ang70 -c 'test -f /home/l1ang70/.local/share/applications/cc-switch.desktop"
+              " -o -f /nix/store/*-cc-switch-*/share/applications/cc-switch.desktop'"
+          )
           machine.succeed("tectonic --version")
           machine.succeed("kubectl version --client")
           machine.succeed("tree-sitter --version")

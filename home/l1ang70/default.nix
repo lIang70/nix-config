@@ -4,6 +4,12 @@
   pkgs,
   ...
 }:
+let
+  # Packaged in this repo (pkgs/cc-switch): upstream only ships AppImages and there is no
+  # nixpkgs entry. callPackage resolves its inputs from the same pkgs, so no overlay is
+  # needed - which also keeps the CI test node working.
+  ccSwitch = pkgs.callPackage ../../pkgs/cc-switch { };
+in
 {
   imports = [
     ./hypr
@@ -62,6 +68,8 @@
       lazygit
       tealdeer
       wlogout
+      # provider switcher for Claude Code / Codex / Gemini CLI (AppImage wrapper)
+      ccSwitch
       # shell
       fish
     ];
