@@ -28,7 +28,11 @@ in
 stdenv.mkDerivation {
   inherit pname version src;
 
-  # The tarball contains a single file, not executable in the archive
+  # The tarball holds a single file at the top level and no directory at all, which stdenv's
+  # unpackPhase rejects unless we point sourceRoot at the unpack dir itself.
+  sourceRoot = ".";
+
+  # The file is not executable in the archive either
   installPhase = ''
     install -Dm755 cc-switch $out/bin/cc-switch
   '';
