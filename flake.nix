@@ -288,6 +288,15 @@
           unit = machine.succeed("systemctl cat greetd.service")
           assert "XDG_DATA_DIRS=/run/current-system/sw/share" in unit, unit
 
+          # the launcher: config.ron has to point at plugin files that really exist
+          anyrun_conf = machine.succeed("cat /home/l1ang70/.config/anyrun/config.ron")
+          for plugin in anyrun_conf.split('"'):
+              if plugin.endswith(".so"):
+                  machine.succeed(f"test -f {plugin}")
+          assert "libapplications.so" in anyrun_conf, anyrun_conf
+          assert "librink.so" in anyrun_conf, anyrun_conf
+          machine.succeed("test -f /home/l1ang70/.config/anyrun/style.css")
+
           # waybar's IME indicator is the VM-friendly way to toggle fcitx5: the module must
           # be there and its script must emit the JSON waybar expects
           waybar_conf = json.loads(machine.succeed("cat /home/l1ang70/.config/waybar/config"))

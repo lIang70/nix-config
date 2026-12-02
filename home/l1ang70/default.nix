@@ -325,6 +325,77 @@
       enable = true;
       enableFishIntegration = true;
     };
+
+    # anyrun: the Spotlight-like launcher (SUPER+D). nixpkgs' anyrun already ships the
+    # plugins as .so files in its own store path, so they are referenced directly instead of
+    # packaging them separately:
+    #   applications  .desktop entries
+    #   rink          calculator + unit conversion ("2+2", "10km in miles")
+    #   symbols       unicode picker
+    #   kidex         file search (indexes $HOME in the background - drop the line if the
+    #                 indexing ever gets in the way)
+    #   stdin         pipe anything in, e.g. `cliphist list | anyrun --plugins ...`
+    #   websearch     hands the query to $BROWSER (chromium)
+    anyrun = {
+      enable = true;
+      config = {
+        plugins = [
+          "${pkgs.anyrun}/lib/libapplications.so"
+          "${pkgs.anyrun}/lib/librink.so"
+          "${pkgs.anyrun}/lib/libsymbols.so"
+          "${pkgs.anyrun}/lib/libkidex.so"
+          "${pkgs.anyrun}/lib/libstdin.so"
+          "${pkgs.anyrun}/lib/libwebsearch.so"
+        ];
+        width.absolute = 720;
+        x.fraction = 0.5;
+        y.fraction = 0.22;
+        hideIcons = false;
+        maxEntries = 12;
+      };
+
+      # Same visual language as the bar and the lock screen: rounded, translucent,
+      # Catppuccin Mocha, blue accent for the selected row.
+      extraCss = ''
+        window {
+          background: rgba(24, 24, 37, 0.96);
+          border: 2px solid #89b4fa;
+          border-radius: 14px;
+          padding: 6px;
+        }
+
+        #entry {
+          background: #313244;
+          color: #cdd6f4;
+          border-radius: 10px;
+          padding: 8px 12px;
+          margin: 4px 4px 8px 4px;
+          caret-color: #89b4fa;
+        }
+
+        #list {
+          background: transparent;
+        }
+
+        #list > row {
+          border-radius: 10px;
+          padding: 4px 8px;
+        }
+
+        #list > row:hover {
+          background: #313244;
+        }
+
+        #list > row:selected {
+          background: #89b4fa;
+          color: #1e1e2e;
+        }
+
+        #list > row:selected label {
+          color: #1e1e2e;
+        }
+      '';
+    };
   };
 
   # ---------- misc ----------

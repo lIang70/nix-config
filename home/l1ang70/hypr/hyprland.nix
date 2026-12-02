@@ -22,7 +22,9 @@ _: {
     settings = {
       "$mod" = "SUPER";
       "$terminal" = "ghostty";
-      "$menu" = "wofi --show drun";
+      # anyrun is the Spotlight-like launcher (see programs.anyrun in home/default.nix);
+      # wofi stays installed for the cliphist --dmenu pipe below
+      "$menu" = "anyrun";
 
       monitor = [ ",preferred,auto,1" ];
 
