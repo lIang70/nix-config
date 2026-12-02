@@ -42,12 +42,14 @@
   # boot.loader.grub.devices". mkDefault keeps it overridable: if this VM was installed
   # with GRUB instead (check `bootctl status` or the loader section of the VM's original
   # configuration.nix), override this and set boot.loader.grub.devices = [ "/dev/vda" ].
-  boot.loader.systemd-boot.enable = lib.mkDefault true;
-  # UTM/QEMU efivars are not always writable; not touching them keeps activation quiet
-  boot.loader.efi.canTouchEfiVariables = lib.mkDefault false;
-
-  # Keep the boot menu short: each entry is a kernel + initrd on the ESP
-  boot.loader.systemd-boot.configurationLimit = 3;
+  boot.loader = {
+    systemd-boot = {
+      enable = lib.mkDefault true;
+      configurationLimit = 3;
+    };
+    # UTM/QEMU efivars are not always writable; not touching them keeps activation quiet
+    efi.canTouchEfiVariables = lib.mkDefault false;
+  };
 
   my.dev.enable = true;
   my.gaming.enable = false;

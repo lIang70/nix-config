@@ -42,11 +42,15 @@
   my.gaming.enable = true;
 
   # Boot: UEFI + systemd-boot. If the installer chose grub, use boot.loader.grub.enable
-  # instead.
-  boot.loader.systemd-boot.enable = true;
-  # Keep the boot menu short: each entry is a kernel + initrd on the ESP
-  boot.loader.systemd-boot.configurationLimit = 3;
-  boot.loader.efi.canTouchEfiVariables = true;
+  # instead. configurationLimit keeps the boot menu short: each entry is a kernel plus an
+  # initrd on the ESP, and nixpkgs defaults it to "unlimited".
+  boot.loader = {
+    systemd-boot = {
+      enable = true;
+      configurationLimit = 3;
+    };
+    efi.canTouchEfiVariables = true;
+  };
 
   # User layer
   home-manager.users.l1ang70 = import ../../home/l1ang70;
