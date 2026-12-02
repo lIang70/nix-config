@@ -1,7 +1,20 @@
 # The Hyprland configuration itself. home-manager renders these settings into
 # ~/.config/hypr/hyprland.conf.
 # Note: use either this file or a hand-written config, never manage both.
-_: {
+{ lib, ... }:
+{
+  # Hyprland prefers ~/.config/hypr/hyprland.lua over hyprland.conf when both exist
+  # (ConfigManager checks the .lua extension first). Before configType was pinned to
+  # hyprlang, home-manager generated that file, and a leftover copy aborts the whole config
+  # load - which shows up as one error at login and no exec-once, i.e. no fcitx5, no bar.
+  # Drop it if it is one of our old store symlinks; a hand-written file is left alone.
+  home.activation.removeStaleHyprlandLua = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    stale="$HOME/.config/hypr/hyprland.lua"
+    if [ -L "$stale" ] && readlink "$stale" | grep -q '^/nix/store/'; then
+      run rm -f "$stale"
+    fi
+  '';
+
   wayland.windowManager.hyprland = {
     enable = true;
 
