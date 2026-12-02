@@ -72,21 +72,52 @@
   home.file.".docker/cli-plugins/docker-compose".source =
     "${pkgs.docker-compose}/libexec/docker/cli-plugins/docker-compose";
 
-  # Rime (fcitx5) user data. This is what opts into 雾凇拼音: nixpkgs ships rime-ice as
-  # rime_ice_suggestion.yaml in the shared data dir (the upstream default.yaml is renamed
-  # so it cannot clobber rime-data), and the patch below pulls it in. RIME writes its
-  # compiled dictionaries and userdb next to this file, which is why the directory is not
-  # symlinked wholesale.
-  xdg.dataFile."fcitx5/rime/default.custom.yaml".text = ''
-    patch:
-      __include: rime_ice_suggestion:/
-  '';
-
   # Neovim: the LazyVim configuration lives in its own repo (flake input neovim-config) and
   # is linked in read-only. lazy.nvim still installs plugins at runtime into
   # ~/.local/share/nvim, which stays writable; only `:Lazy update` cannot rewrite the
   # committed lazy-lock.json.
-  xdg.configFile."nvim".source = inputs.neovim-config;
+  #
+  # xdg.configFile / xdg.dataFile sit in one attribute set here, otherwise statix flags the
+  # repeated top-level key.
+  xdg = {
+    configFile = {
+      "nvim".source = inputs.neovim-config;
+
+      # fcitx5's input method list. Without this the profile is empty, so `fcitx5-remote -t`
+      # (the SUPER+SPACE bind and the waybar pill) toggles between nothing and nothing, which
+      # is why it looked like "the keyboard does not respond". Rime has to be *in* the group
+      # for it to be switchable at all. fcitx5 rewrites this file when you edit IMEs in
+      # configtool, so change the list here instead - the file is a read-only store symlink
+      # on purpose.
+      "fcitx5/profile".text = ''
+        [Groups/0]
+        Name=Default
+        Default Layout=us
+        DefaultIM=rime
+
+        [Groups/0/Items/0]
+        Name=keyboard-us
+        Layout=
+
+        [Groups/0/Items/1]
+        Name=rime
+        Layout=
+
+        [GroupOrder]
+        0=Default
+      '';
+    };
+
+    # Rime user data. This is what opts into 雾凇拼音: nixpkgs ships rime-ice as
+    # rime_ice_suggestion.yaml in the shared data dir (the upstream default.yaml is renamed
+    # so it cannot clobber rime-data), and the patch below pulls it in. RIME writes its
+    # compiled dictionaries and userdb next to this file, which is why the directory is not
+    # symlinked wholesale.
+    dataFile."fcitx5/rime/default.custom.yaml".text = ''
+      patch:
+        __include: rime_ice_suggestion:/
+    '';
+  };
 
   # GTK/Qt look: Catppuccin Mocha (matching the waybar pills and the Hyprland border),
   # Papirus icons and Bibata cursors. The theme package is overridden from nixpkgs'

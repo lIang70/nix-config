@@ -255,6 +255,12 @@
           rime_user = machine.succeed("cat /home/l1ang70/.local/share/fcitx5/rime/default.custom.yaml")
           assert "__include: rime_ice_suggestion:/" in rime_user, rime_user
 
+          # fcitx5 only switches to an input method that is in its profile; with an empty
+          # profile `fcitx5-remote -t` (SUPER+SPACE and the waybar pill) does nothing
+          fcitx_profile = machine.succeed("cat /home/l1ang70/.config/fcitx5/profile")
+          assert "DefaultIM=rime" in fcitx_profile, fcitx_profile
+          assert "Name=rime" in fcitx_profile, fcitx_profile
+
           # Login and lock screen are meant to look like the same product: ReGreet on cage
           # (system-level, greeter user) and hyprlock (user-level config) share the wallpaper
           # at /etc/wallpaper, the Catppuccin theme, the font and the cursor.
