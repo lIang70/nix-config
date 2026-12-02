@@ -151,7 +151,7 @@ A rollback only covers system generations — it **cannot** roll back your own f
 | `eval <host>` | injects the fake hardware for hosts that are still a placeholder → `nix flake check` → a separate eval of `toplevel.drvPath` | yes |
 | `format` | `nixfmt --check` | yes |
 | `lint` | `statix` / `deadnix` | yes |
-| `vm-smoke` | boots `checks.x86_64-linux.smoke` (a real NixOS VM) and asserts fonts, the generated Ghostty/Hyprland config, `clash-verge.service` and the CLI tools | yes |
+| `vm-smoke` | boots `checks.x86_64-linux.smoke` (a real NixOS VM) and asserts fonts, the generated Ghostty config, `Hyprland --verify-config` on the generated `hyprland.conf` (plus a control that a broken config is rejected), `clash-verge.service` and the CLI tools | yes |
 | `ci` | aggregate: fails unless every job above succeeded | yes (the only required check) |
 
 Branch protection on `main` requires the single check `ci`, not individual job names: the

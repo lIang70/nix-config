@@ -179,10 +179,11 @@
           langs = machine.succeed("su - l1ang70 -c 'tesseract --list-langs 2>&1'")
           assert "chi_sim" in langs, langs
 
-          # home-manager really deployed the configs (hyprland.lua is what the current
-          # home-manager/hyprland pair generates; older versions wrote hyprland.conf)
+          # home-manager really deployed the configs. hyprland.conf, not hyprland.lua:
+          # modules/desktop/hypr/hyprland.nix pins configType = "hyprlang", because
+          # home-manager's Lua renderer emits `hl.$mod("SUPER")`, which is not valid Lua.
           machine.succeed("test -f /home/l1ang70/.config/ghostty/config")
-          machine.succeed("test -f /home/l1ang70/.config/hypr/hyprland.lua")
+          machine.succeed("test -f /home/l1ang70/.config/hypr/hyprland.conf")
 
           # Ghostty accepts the generated config, and the font it asks for is the one we
           # installed (a missing config file also exits 0, hence the assertions above)
@@ -194,9 +195,28 @@
           assert "font-family = Maple Mono NF CN" in ghostty_conf, ghostty_conf
 
           # the Hyprland config points at Ghostty and matches its Wayland app id
-          hypr = machine.succeed("cat /home/l1ang70/.config/hypr/hyprland.lua")
-          assert 'hl.$terminal("ghostty")' in hypr, hypr
-          assert "com.mitchellh.ghostty" in hypr, hypr
+          hypr = machine.succeed("cat /home/l1ang70/.config/hypr/hyprland.conf")
+          assert "$terminal=ghostty" in hypr, hypr
+          assert "match:class ^(com[.]mitchellh[.]ghostty)$, opacity 1.0 0.85" in hypr, hypr
+
+          # Hyprland itself must accept the generated config. This is the check that
+          # catches removed options (gestures.workspace_swipe), renamed effects
+          # (suppressevent -> suppress_event) and dispatchers (togglesplit).
+          machine.succeed(
+              "su - l1ang70 -c 'mkdir -p /tmp/xdg"
+              " && XDG_RUNTIME_DIR=/tmp/xdg hyprland --verify-config"
+              " -c /home/l1ang70/.config/hypr/hyprland.conf'"
+          )
+
+          # ... and a control, so the assertion above can never silently become a no-op:
+          # the pre-0.53 windowrule syntax must be rejected
+          machine.succeed(
+              "printf 'windowrule=float, class:^(kitty)$\\n' > /tmp/broken.conf"
+          )
+          machine.fail(
+              "su - l1ang70 -c 'XDG_RUNTIME_DIR=/tmp/xdg hyprland --verify-config"
+              " -c /tmp/broken.conf'"
+          )
 
           # the proxy module's hardened service comes up
           machine.wait_for_unit("clash-verge.service")

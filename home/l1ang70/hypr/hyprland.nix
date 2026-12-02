@@ -1,10 +1,19 @@
 # The Hyprland configuration itself. home-manager renders these settings into
-# ~/.config/hypr/hyprland.lua (the Lua config Hyprland reads since 0.53; older
-# home-manager wrote hyprland.conf instead).
+# ~/.config/hypr/hyprland.conf.
 # Note: use either this file or a hand-written config, never manage both.
 _: {
   wayland.windowManager.hyprland = {
     enable = true;
+
+    # home-manager >= 26.05 defaults this to "lua" when home.stateVersion is 26.05, and
+    # its Lua renderer emits `hl.$mod("SUPER")` for `$`-prefixed settings - which is not
+    # valid Lua (`$` cannot appear in an identifier), so Hyprland dies with
+    #   hyprland.lua:5: <name> expected near '$'
+    # This file is written in hyprlang ("$mod" = ...), and hyprlang is fully supported, so
+    # pin the format instead of converting everything to `_var` syntax. CI runs
+    # `Hyprland --verify-config` on the generated file, which is what caught it.
+    configType = "hyprlang";
+
     # To use the latest Hyprland from a flake instead of nixpkgs:
     #   1. add a hyprland input in flake.nix (with nixpkgs follows)
     #   2. package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
@@ -95,7 +104,10 @@ _: {
         };
       };
 
-      gestures.workspace_swipe = true;
+      # 3-finger horizontal swipe switches workspaces. Since Hyprland 0.51 the old
+      # `gestures.workspace_swipe` switch is gone (it now errors with "config option
+      # <gestures:workspace_swipe> does not exist"); gestures are declared one by one.
+      gesture = "3, horizontal, workspace";
 
       misc = {
         force_default_wallpaper = 0;
@@ -104,20 +116,22 @@ _: {
         focus_on_activate = true;
       };
 
-      # Window rules for common desktop apps
-      # Old-style windowrule syntax (use this for Hyprland < 0.53).
-      # The new form is "float on, match:class pavucontrol"; migrate once the deprecation
-      # warnings get annoying.
+      # Window rules, 0.53+ syntax: `match:<field> <regex>, <effect>`. The pre-0.53 form
+      # ("float, class:^(pavucontrol)$") is rejected by Hyprland >= 0.53, and the effect
+      # `suppressevent` was renamed `suppress_event`. `Hyprland --verify-config` (run in
+      # CI) is what keeps this honest.
       windowrule = [
-        "float, class:^(pavucontrol)$"
-        "float, class:^(nm-connection-editor)$"
-        "float, class:^(blueman-manager)$"
-        "float, title:^(Picture-in-Picture)$"
-        "size 800 600, class:^(pavucontrol)$"
+        "match:class ^(pavucontrol)$, float on"
+        "match:class ^(nm-connection-editor)$, float on"
+        "match:class ^(blueman-manager)$, float on"
+        "match:title ^(Picture-in-Picture)$, float on"
+        "match:class ^(pavucontrol)$, size 800 600"
         # Ghostty already draws its own 0.92 translucent background (see programs.ghostty),
-        # so this only dims unfocused windows instead of stacking a second transparency
-        "opacity 1.0 0.85, class:^(com\.mitchellh\.ghostty)$"
-        "suppressevent maximize, class:.*"
+        # so this only dims unfocused windows instead of stacking a second transparency.
+        # Dots are written as [.] on purpose: home-manager's hyprlang renderer drops
+        # backslashes, so com\.mitchellh\.ghostty came out as the looser com.mitchellh.ghostty.
+        "match:class ^(com[.]mitchellh[.]ghostty)$, opacity 1.0 0.85"
+        "match:class .*, suppress_event maximize"
       ];
 
       # With multiple monitors, use the real connector names, e.g.:
@@ -131,7 +145,7 @@ _: {
         "$mod, D, exec, $menu"
         "$mod, V, togglefloating,"
         "$mod, P, pseudo,"
-        "$mod, J, togglesplit,"
+        "$mod, J, layoutmsg, togglesplit"
         "$mod, F, fullscreen, 0"
         "$mod SHIFT, F, fullscreen, 1"
 
