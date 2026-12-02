@@ -52,6 +52,7 @@
       ast-grep
       buf
       jless
+      tree-sitter # the CLI (`tree-sitter parse/query/test`); grammars are fetched on demand
       z3
       # containers / cluster
       kubectl

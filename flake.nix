@@ -300,6 +300,7 @@
           machine.succeed("su - l1ang70 -c 'yazi --version'")
           machine.succeed("tectonic --version")
           machine.succeed("kubectl version --client")
+          machine.succeed("tree-sitter --version")
           machine.succeed("pi --version")
         '';
       };
