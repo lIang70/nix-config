@@ -131,13 +131,16 @@ jobs:
   vm-smoke:
     name: vm smoke test
     runs-on: ubuntu-latest
-    # The test needs a KVM-capable runner; GitHub's ubuntu runners expose /dev/kvm, and
-    # this line makes it loud when that changes (the VM then fails to start instead of
-    # silently running under TCG for half an hour)
+    # The test needs KVM. GitHub's ubuntu runners do expose /dev/kvm (as root:kvm), so the
+    # first step only has to make it accessible to the build users; when that ever stops
+    # being true the test fails loudly instead of silently running under TCG for an hour
     steps:
-      - name: Runner supports KVM
+      - name: Make /dev/kvm usable by the Nix build users
         run: |
           ls -l /dev/kvm
+          # The runner exposes /dev/kvm as root:kvm, but nix-daemon builds run as the
+          # nixbld* users, which are not in that group. CI-only relaxation.
+          sudo chmod 666 /dev/kvm
           test -r /dev/kvm -a -w /dev/kvm
 
       - uses: actions/checkout@v5
@@ -147,6 +150,9 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
             accept-flake-config = true
+            # nixosTest derivations declare these; without them Nix refuses to build
+            # them with "missing system features" instead of quietly using TCG
+            system-features = kvm nixos-test benchmark big-parallel uid-range
 
       - uses: nix-community/cache-nix-action@v7
         with:
