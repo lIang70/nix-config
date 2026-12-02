@@ -199,6 +199,20 @@
           assert "$terminal=ghostty" in hypr, hypr
           assert "match:class ^(com[.]mitchellh[.]ghostty)$, opacity 1.0 0.85" in hypr, hypr
 
+          # Nothing that already has a systemd user unit may also be started from
+          # exec-once: that is what put a second waybar on screen. Derived from the
+          # units home-manager actually deployed, so it keeps working as units are added.
+          units = [
+              u.rsplit("/", 1)[-1].removesuffix(".service")
+              for u in machine.succeed("ls /home/l1ang70/.config/systemd/user/*.service").split()
+          ]
+          exec_lines = [l for l in hypr.splitlines() if l.startswith("exec-once")]
+          for unit in units:
+              for line in exec_lines:
+                  assert f"exec-once = {unit} " not in line + " ", (
+                      f"{unit} has a systemd unit and is also started from {line!r}"
+                  )
+
           # Hyprland itself must accept the generated config. This is the check that
           # catches removed options (gestures.workspace_swipe), renamed effects
           # (suppressevent -> suppress_event) and dispatchers (togglesplit).

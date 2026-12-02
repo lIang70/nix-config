@@ -46,6 +46,9 @@
   # UTM/QEMU efivars are not always writable; not touching them keeps activation quiet
   boot.loader.efi.canTouchEfiVariables = lib.mkDefault false;
 
+  # Keep the boot menu short: each entry is a kernel + initrd on the ESP
+  boot.loader.systemd-boot.configurationLimit = 3;
+
   my.dev.enable = true;
   my.gaming.enable = false;
 

@@ -44,6 +44,8 @@
   # Boot: UEFI + systemd-boot. If the installer chose grub, use boot.loader.grub.enable
   # instead.
   boot.loader.systemd-boot.enable = true;
+  # Keep the boot menu short: each entry is a kernel + initrd on the ESP
+  boot.loader.systemd-boot.configurationLimit = 3;
   boot.loader.efi.canTouchEfiVariables = true;
 
   # User layer

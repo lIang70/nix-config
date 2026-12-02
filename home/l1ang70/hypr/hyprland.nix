@@ -26,15 +26,15 @@ _: {
 
       monitor = [ ",preferred,auto,1" ];
 
+      # Only things without a systemd user unit belong here. waybar
+      # (programs.waybar.systemd), hypridle and cliphist (services.hypridle /
+      # services.cliphist) are already started by systemd when the session comes up;
+      # listing them here as well gives a second bar on top of the first one.
+      # hyprpaper likewise comes from services.hyprpaper.
       exec-once = [
-        "waybar"
-        # hyprpaper is started by services.hyprpaper as a systemd unit, do not start it here
-        "hypridle"
         "mako"
         "fcitx5 -d"
         "nm-applet --indicator"
-        "wl-paste --type text --watch cliphist store"
-        "wl-paste --type image --watch cliphist store"
       ];
 
       env = [
