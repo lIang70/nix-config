@@ -2,8 +2,7 @@
 # The mihomo core and the privileged helper are already linked into the package
 # (verge-mihomo / clash-verge-service), so neither `mihomo` nor `clash-verge-rev`
 # needs to be listed in the user package list.
-_:
-{
+_: {
   programs.clash-verge = {
     enable = true;
     # Service mode runs clash-verge-service as a hardened systemd unit, which is what
