@@ -111,7 +111,15 @@
       checks.x86_64-linux.smoke = pkgs.testers.runNixOSTest {
         name = "smoke";
 
+        # The desktop pulls in google-chrome (unfree). The test framework makes the nodes'
+        # `nixpkgs.*` options read-only by default, so allow them to be configured here -
+        # that is what lets the node set allowUnfree below.
+        node.pkgsReadOnly = false;
+
         nodes.machine = { lib, ... }: {
+          # google-chrome is unfree
+          nixpkgs.config.allowUnfree = true;
+
           imports = [
             # No hardware stub here on purpose: nixosTest pins `nixpkgs.pkgs` (and with it
             # hostPlatform) inside its own read-only module, so importing
@@ -313,12 +321,11 @@
           # yazi is a home-manager package, so it lives on the user's profile, not in
           # /run/current-system/sw - hence `su -` here while the tools above are system-wide
           machine.succeed("su - l1ang70 -c 'yazi --version'")
-          # cc-switch is the AppImage wrapper from pkgs/cc-switch
-          machine.succeed("su - l1ang70 -c 'command -v cc-switch'")
-          machine.succeed(
-              "su - l1ang70 -c 'test -f /home/l1ang70/.local/share/applications/cc-switch.desktop"
-              " -o -f /nix/store/*-cc-switch-*/share/applications/cc-switch.desktop'"
-          )
+          # cc-switch-cli (packaged from upstream's static musl binary)
+          machine.succeed("cc-switch --version")
+          # Chrome is a home-manager package; just make sure the binary is there (starting it
+          # needs a display, which the test VM does not have)
+          machine.succeed("su - l1ang70 -c 'command -v google-chrome'")
           machine.succeed("tectonic --version")
           machine.succeed("kubectl version --client")
           machine.succeed("tree-sitter --version")

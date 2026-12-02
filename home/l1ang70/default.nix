@@ -4,12 +4,6 @@
   pkgs,
   ...
 }:
-let
-  # Packaged in this repo (pkgs/cc-switch): upstream only ships AppImages and there is no
-  # nixpkgs entry. callPackage resolves its inputs from the same pkgs, so no overlay is
-  # needed - which also keeps the CI test node working.
-  ccSwitch = pkgs.callPackage ../../pkgs/cc-switch { };
-in
 {
   imports = [
     ./hypr
@@ -24,7 +18,7 @@ in
     sessionVariables = {
       EDITOR = "nvim";
       VISUAL = "nvim";
-      BROWSER = "chromium";
+      BROWSER = "google-chrome";
       TERMINAL = "ghostty";
     };
 
@@ -36,8 +30,9 @@ in
     packages = with pkgs; [
       # terminal / launcher
       wofi
-      # browser
-      chromium
+      # browser: Google Chrome (unfree, allowed in modules/core/nix.nix). Wayland comes from
+      # NIXOS_OZONE_WL=1 plus the ELECTRON_OZONE_PLATFORM_HINT set in modules/desktop/hyprland.nix.
+      google-chrome
       # media / documents
       vlc
       imv
@@ -68,8 +63,6 @@ in
       lazygit
       tealdeer
       wlogout
-      # provider switcher for Claude Code / Codex / Gemini CLI (AppImage wrapper)
-      ccSwitch
       # shell
       fish
     ];
@@ -343,7 +336,7 @@ in
     #   kidex         file search (indexes $HOME in the background - drop the line if the
     #                 indexing ever gets in the way)
     #   stdin         pipe anything in, e.g. `cliphist list | anyrun --plugins ...`
-    #   websearch     hands the query to $BROWSER (chromium)
+    #   websearch     hands the query to $BROWSER (google-chrome)
     anyrun = {
       enable = true;
       config = {

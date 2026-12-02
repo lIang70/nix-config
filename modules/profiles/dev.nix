@@ -63,6 +63,9 @@
       sshpass
       # agent CLIs (pi is the one driven from this repo; drop the line if unused)
       pi-coding-agent
+      # provider-config switcher for Claude Code / Codex / Gemini / OpenCode / Pi.
+      # Prebuilt static musl binary, packaged in pkgs/cc-switch-cli.
+      (callPackage ../../pkgs/cc-switch-cli { })
       # containers
       docker-compose
       distrobox
