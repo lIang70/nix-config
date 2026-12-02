@@ -42,6 +42,17 @@
         cpu = "amd";
         gpu = "amd";
       };
+
+      # The VM smoke test is not a machine: it reuses the same modules as maco but skips
+      # the AMD hardware layer and Steam, so it boots in CI in a couple of minutes.
+      vmFacts = {
+        name = "smoke";
+        laptop = false;
+        cpu = "amd";
+        gpu = "amd";
+      };
+
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
     in
     {
       nixosConfigurations.maco = nixpkgs.lib.nixosSystem {
@@ -64,6 +75,112 @@
         ];
       };
 
-      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-rfc-style;
+      formatter.x86_64-linux = pkgs.nixfmt-rfc-style;
+
+      # `nix flake check` (and therefore CI) evaluates this; `nix build
+      # .#checks.x86_64-linux.smoke` boots it. It asserts the things evaluation cannot:
+      # that fontconfig really resolves to Maple Mono, that home-manager's generated
+      # Ghostty/Hyprland config is accepted by the real binaries, that the proxy service
+      # comes up, and that the CLI tools in the dev profile run.
+      checks.x86_64-linux.smoke = pkgs.testers.runNixOSTest {
+        name = "smoke";
+
+        nodes.machine = { lib, ... }: {
+          imports = [
+            # No hardware stub here on purpose: nixosTest pins `nixpkgs.pkgs` (and with it
+            # hostPlatform) inside its own read-only module, so importing
+            # .github/ci/hardware-configuration.nix would collide on nixpkgs.hostPlatform.
+            # The test framework creates the disk image and root filesystem itself.
+
+            # System layer, minus the AMD-only hardware modules and Steam.
+            # modules/core/nix.nix is deliberately left out: nixosTest instantiates the VM
+            # with a pinned `nixpkgs.pkgs`, which makes `nixpkgs.config` a `types.unique`
+            # option, so any module defining allowUnfree would abort evaluation. That module
+            # only carries nix daemon settings and the unfree switch, neither of which is
+            # exercised by this test.
+            ./modules/core/locale.nix
+            ./modules/core/users.nix
+            ./modules/desktop/hyprland.nix
+            ./modules/desktop/audio.nix
+            ./modules/desktop/fonts.nix
+            ./modules/desktop/proxy.nix
+
+            # Feature layer: the CLI tools the test asserts on (gh, tectonic, kubectl,
+            # pi) live here. Gaming/Steam is deliberately not enabled.
+            ./modules/profiles/dev.nix
+
+            # User layer
+            home-manager.nixosModules.home-manager
+            {
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                backupFileExtension = "bak";
+                extraSpecialArgs = {
+                  inherit inputs;
+                  hostFacts = vmFacts;
+                };
+                users.l1ang70 = import ./home/l1ang70;
+              };
+            }
+          ];
+
+          # modules/desktop/hyprland.nix branches on hostFacts; a VM is not a laptop
+          _module.args.hostFacts = vmFacts;
+
+          my.dev.enable = true;
+
+          # profiles/dev.nix also enables the Docker daemon. Nested Docker only slows the
+          # VM down (it restart-loops without a proper cgroup setup) and nothing here
+          # asserts on it, so keep the CLI tools and drop the daemon.
+          virtualisation.docker.enable = lib.mkForce false;
+
+          # Test scaffolding: fc-match lives in fontconfig.bin, which a headless system
+          # does not necessarily have on PATH
+          environment.systemPackages = [ pkgs.fontconfig.bin ];
+        };
+
+        testScript = ''
+          start_all()
+          machine.wait_for_unit("multi-user.target")
+
+          # fontconfig: the system-wide typeface really is Maple Mono NF CN
+          for query in ["monospace", "sans-serif"]:
+              match = machine.succeed(f"fc-match {query}").strip()
+              assert "Maple Mono NF CN" in match, f"{query} resolves to {match!r}"
+
+          # tesseract carries the Chinese traineddata (it is in the user package list)
+          langs = machine.succeed("su - l1ang70 -c 'tesseract --list-langs 2>&1'")
+          assert "chi_sim" in langs, langs
+
+          # home-manager really deployed the configs (hyprland.lua is what the current
+          # home-manager/hyprland pair generates; older versions wrote hyprland.conf)
+          machine.succeed("test -f /home/l1ang70/.config/ghostty/config")
+          machine.succeed("test -f /home/l1ang70/.config/hypr/hyprland.lua")
+
+          # Ghostty accepts the generated config, and the font it asks for is the one we
+          # installed (a missing config file also exits 0, hence the assertions above)
+          machine.succeed(
+              "su - l1ang70 -c 'ghostty +validate-config "
+              "--config-file=$HOME/.config/ghostty/config'"
+          )
+          ghostty_conf = machine.succeed("cat /home/l1ang70/.config/ghostty/config")
+          assert "font-family = Maple Mono NF CN" in ghostty_conf, ghostty_conf
+
+          # the Hyprland config points at Ghostty and matches its Wayland app id
+          hypr = machine.succeed("cat /home/l1ang70/.config/hypr/hyprland.lua")
+          assert 'hl.$terminal("ghostty")' in hypr, hypr
+          assert "com.mitchellh.ghostty" in hypr, hypr
+
+          # the proxy module's hardened service comes up
+          machine.wait_for_unit("clash-verge.service")
+
+          # CLI tools from the dev profile actually run
+          machine.succeed("gh --version")
+          machine.succeed("tectonic --version")
+          machine.succeed("kubectl version --client")
+          machine.succeed("pi --version")
+        '';
+      };
     };
 }

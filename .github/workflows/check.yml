@@ -76,8 +76,10 @@ jobs:
             echo "real hardware config present, not touching: $f"
           fi
 
+      # --no-build: this job only evaluates. `checks.*` would otherwise boot the VM below,
+      # which belongs to the vm-smoke job
       - name: Evaluate the flake (nixosConfigurations + module merging)
-        run: nix flake check -L --keep-going
+        run: nix flake check --no-build -L --keep-going
 
       - name: Evaluate toplevel separately (reads better when it fails)
         run: nix eval --raw .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel.drvPath
@@ -123,6 +125,37 @@ jobs:
       - name: deadnix
         run: nix run nixpkgs#deadnix -- --fail .
 
+  # Boots a real NixOS VM built from the same modules as maco (minus the AMD hardware
+  # layer and Steam) and checks what evaluation cannot: fontconfig resolution, the config
+  # home-manager generated, the proxy service, and that the CLI tools actually run.
+  vm-smoke:
+    name: vm smoke test
+    runs-on: ubuntu-latest
+    # The test needs a KVM-capable runner; GitHub's ubuntu runners expose /dev/kvm, and
+    # this line makes it loud when that changes (the VM then fails to start instead of
+    # silently running under TCG for half an hour)
+    steps:
+      - name: Runner supports KVM
+        run: |
+          ls -l /dev/kvm
+          test -r /dev/kvm -a -w /dev/kvm
+
+      - uses: actions/checkout@v5
+
+      - uses: cachix/install-nix-action@v32.1.0
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            accept-flake-config = true
+
+      - uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-vm-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+          restore-prefixes-first-match: nix-vm-${{ runner.os }}-
+
+      - name: Boot the smoke test VM
+        run: nix build .#checks.x86_64-linux.smoke -L
+
   # The single check branch protection requires. `eval` is a dynamic matrix (one job per
   # host discovered from the flake), so requiring individual job names would go stale as
   # soon as a host is added; requiring this aggregate instead covers every host forever.
@@ -131,7 +164,7 @@ jobs:
     # always(): a failed dependency must be reported here, otherwise the required check
     # would stay pending instead of turning red
     if: always()
-    needs: [hosts, eval, format, lint]
+    needs: [hosts, eval, format, lint, vm-smoke]
     runs-on: ubuntu-latest
     steps:
       - name: Check that every needed job succeeded
@@ -141,7 +174,8 @@ jobs:
           echo "eval: ${{ needs.eval.result }}"
           echo "format: ${{ needs.format.result }}"
           echo "lint: ${{ needs.lint.result }}"
-          for r in "${{ needs.hosts.result }}" "${{ needs.eval.result }}" "${{ needs.format.result }}" "${{ needs.lint.result }}"; do
+          echo "vm-smoke: ${{ needs.vm-smoke.result }}"
+          for r in "${{ needs.hosts.result }}" "${{ needs.eval.result }}" "${{ needs.format.result }}" "${{ needs.lint.result }}" "${{ needs.vm-smoke.result }}"; do
             if [ "$r" != "success" ]; then
               echo "::error::a required job did not succeed"
               exit 1

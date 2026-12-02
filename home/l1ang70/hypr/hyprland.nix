@@ -1,5 +1,7 @@
-# The Hyprland configuration itself (home-manager generates ~/.config/hypr/hyprland.conf)
-# Note: use either this file or a hand-written hyprland.conf, never manage both.
+# The Hyprland configuration itself. home-manager renders these settings into
+# ~/.config/hypr/hyprland.lua (the Lua config Hyprland reads since 0.53; older
+# home-manager wrote hyprland.conf instead).
+# Note: use either this file or a hand-written config, never manage both.
 _: {
   wayland.windowManager.hyprland = {
     enable = true;
