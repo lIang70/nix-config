@@ -295,7 +295,9 @@
 
           # CLI tools from the dev profile actually run
           machine.succeed("gh --version")
-          machine.succeed("yazi --version")
+          # yazi is a home-manager package, so it lives on the user's profile, not in
+          # /run/current-system/sw - hence `su -` here while the tools above are system-wide
+          machine.succeed("su - l1ang70 -c 'yazi --version'")
           machine.succeed("tectonic --version")
           machine.succeed("kubectl version --client")
           machine.succeed("pi --version")
