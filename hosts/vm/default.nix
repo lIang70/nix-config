@@ -22,6 +22,7 @@
     ../../modules/desktop/hyprland.nix
     ../../modules/desktop/audio.nix
     ../../modules/desktop/fonts.nix
+    ../../modules/desktop/flatpak.nix
     ../../modules/desktop/proxy.nix
     ../../modules/desktop/greeter.nix
     ../../modules/desktop/wallpaper.nix
