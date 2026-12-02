@@ -54,9 +54,6 @@
       viu
       tree
       _7zz # 7-Zip (nixpkgs has no `sevenzip` attr)
-      # proxy GUI (Clash Meta / mihomo core)
-      clash-verge-rev
-      mihomo
       # utilities
       # starship / bat / eza / zoxide are not listed here on purpose: their
       # programs.*.enable options below already install them

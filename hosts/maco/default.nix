@@ -27,6 +27,7 @@
     ../../modules/desktop/audio.nix
     ../../modules/desktop/fonts.nix
     ../../modules/desktop/flatpak.nix
+    ../../modules/desktop/proxy.nix
 
     # ---- optional feature layer ----
     ../../modules/profiles/dev.nix
