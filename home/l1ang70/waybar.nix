@@ -1,7 +1,23 @@
 # Waybar in the "one pill per module" style: the bar itself is transparent and every
 # module draws its own rounded background. Colours are Catppuccin Mocha so they match
 # Ghostty, the Hyprland border gradient and the wallpaper.
-_: {
+{
+  pkgs,
+  ...
+}:
+let
+  # Waybar custom modules cannot map a plain "1"/"2" to text on their own, so do it in a
+  # tiny script and hand waybar JSON (text/class/tooltip).
+  imeIndicator = pkgs.writeShellScript "waybar-ime" ''
+    state="$(${pkgs.fcitx5}/bin/fcitx5-remote 2>/dev/null || true)"
+    if [ "$state" = "2" ]; then
+      printf '{"text":"中","class":"on","tooltip":"fcitx5: 中文输入"}'
+    else
+      printf '{"text":"A","class":"off","tooltip":"fcitx5: 英文输入"}'
+    fi
+  '';
+in
+{
   programs.waybar = {
     enable = true;
     systemd.enable = true;
@@ -21,6 +37,7 @@ _: {
         ];
         modules-center = [ "clock" ];
         modules-right = [
+          "custom/ime"
           "tray"
           "pulseaudio"
           "network"
@@ -92,6 +109,18 @@ _: {
         tray = {
           icon-size = 16;
           spacing = 8;
+        };
+
+        # Input method state, and the VM-friendly way to toggle fcitx5 without a Super
+        # chord (on a Mac host Cmd+Space belongs to Spotlight and never reaches the guest).
+        # Left click toggles, right click only activates the input method.
+        "custom/ime" = {
+          exec = "${imeIndicator}";
+          return-type = "json";
+          interval = 1;
+          tooltip = true;
+          on-click = "${pkgs.fcitx5}/bin/fcitx5-remote -t";
+          on-click-right = "${pkgs.fcitx5}/bin/fcitx5-remote -o";
         };
 
         "custom/power" = {
@@ -207,6 +236,15 @@ _: {
       #custom-power {
         color: #f38ba8;
         font-size: 15px;
+      }
+
+      #custom-ime {
+        color: #6c7086;
+        padding: 0 10px;
+      }
+
+      #custom-ime.on {
+        color: #89b4fa;
       }
 
       tooltip {

@@ -167,6 +167,8 @@
         };
 
         testScript = ''
+          import json
+
           start_all()
           machine.wait_for_unit("multi-user.target")
 
@@ -244,6 +246,14 @@
           machine.succeed("nix-store -qR /run/current-system | grep -q -- -rime-ice-")
           rime_user = machine.succeed("cat /home/l1ang70/.local/share/fcitx5/rime/default.custom.yaml")
           assert "__include: rime_ice_suggestion:/" in rime_user, rime_user
+
+          # waybar's IME indicator is the VM-friendly way to toggle fcitx5: the module must
+          # be there and its script must emit the JSON waybar expects
+          waybar_conf = json.loads(machine.succeed("cat /home/l1ang70/.config/waybar/config"))
+          ime = waybar_conf[0]["custom/ime"]
+          machine.succeed(f"test -x {ime['exec']}")
+          ime_out = machine.succeed(ime["exec"]).strip()
+          assert ime_out.startswith("{") and '"text"' in ime_out, ime_out
 
           # the proxy module's hardened service comes up
           machine.wait_for_unit("clash-verge.service")
