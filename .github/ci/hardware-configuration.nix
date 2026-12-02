@@ -8,6 +8,9 @@
 #
 # It only provides options that evaluation needs (fileSystems / kernelModules etc.).
 # Never add real configuration here.
+#
+# Deliberately no nixpkgs.hostPlatform: flakes set it from `system` in nixosSystem, and
+# repeating it here would collide with aarch64 hosts (hosts/vm).
 {
   lib,
   modulesPath,
@@ -43,5 +46,7 @@
 
   swapDevices = [ ];
 
-  nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
+  # mkDefault: the real generated file (or hosts/maco/default.nix) picks the loader; this
+  # only keeps evaluation happy for hosts whose hardware file is still a placeholder
+  boot.loader.systemd-boot.enable = lib.mkDefault true;
 }

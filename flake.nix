@@ -46,7 +46,7 @@
       # The VM smoke test is not a machine: it reuses the same modules as maco but skips
       # the AMD hardware layer and Steam, so it boots in CI in a couple of minutes.
       vmFacts = {
-        name = "smoke";
+        name = "vm";
         laptop = false;
         cpu = "amd";
         gpu = "amd";
@@ -70,6 +70,32 @@
               useUserPackages = true;
               backupFileExtension = "bak";
               extraSpecialArgs = { inherit inputs hostFacts; };
+            };
+          }
+        ];
+      };
+
+      # The desktop as a virtual machine, for looking at it without touching maco.
+      # aarch64 because that is what Apple Silicon hosts can virtualise at native speed.
+      nixosConfigurations.vm = nixpkgs.lib.nixosSystem {
+        system = "aarch64-linux";
+        specialArgs = {
+          inherit inputs;
+          hostFacts = vmFacts;
+        };
+        modules = [
+          ./hosts/vm
+
+          home-manager.nixosModules.home-manager
+          {
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              backupFileExtension = "bak";
+              extraSpecialArgs = {
+                inherit inputs;
+                hostFacts = vmFacts;
+              };
             };
           }
         ];

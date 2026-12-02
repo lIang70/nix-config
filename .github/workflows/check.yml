@@ -68,13 +68,17 @@ jobs:
       - name: Inject CI hardware stub where it is still a placeholder
         run: |
           set -euo pipefail
-          f="hosts/${{ matrix.host }}/hardware-configuration.nix"
-          if grep -q '^throw' "$f"; then
-            echo "replacing placeholder: $f"
-            cp .github/ci/hardware-configuration.nix "$f"
-          else
-            echo "real hardware config present, not touching: $f"
-          fi
+          # Every host, not just the matrix one: `nix flake check` evaluates all of
+          # nixosConfigurations, so one remaining `throw` would fail this job even though
+          # it belongs to another machine.
+          for f in hosts/*/hardware-configuration.nix; do
+            if grep -q '^throw' "$f"; then
+              echo "replacing placeholder: $f"
+              cp .github/ci/hardware-configuration.nix "$f"
+            else
+              echo "real hardware config present, not touching: $f"
+            fi
+          done
 
       # --no-build: this job only evaluates. `checks.*` would otherwise boot the VM below,
       # which belongs to the vm-smoke job
