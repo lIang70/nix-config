@@ -286,6 +286,7 @@
 
           # CLI tools from the dev profile actually run
           machine.succeed("gh --version")
+          machine.succeed("yazi --version")
           machine.succeed("tectonic --version")
           machine.succeed("kubectl version --client")
           machine.succeed("pi --version")

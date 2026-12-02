@@ -146,6 +146,8 @@ _: {
         "$mod, Q, killactive,"
         "$mod SHIFT, E, exit,"
         "$mod, D, exec, $menu"
+        # yazi in the terminal; SUPER+SHIFT+E below stays "exit Hyprland"
+        "$mod, E, exec, $terminal -e yazi"
         "$mod, V, togglefloating,"
         "$mod, P, pseudo,"
         "$mod, J, layoutmsg, togglesplit"
