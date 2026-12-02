@@ -28,6 +28,8 @@
     ../../modules/desktop/fonts.nix
     ../../modules/desktop/flatpak.nix
     ../../modules/desktop/proxy.nix
+    ../../modules/desktop/greeter.nix
+    ../../modules/desktop/wallpaper.nix
 
     # ---- optional feature layer ----
     ../../modules/profiles/dev.nix

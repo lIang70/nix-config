@@ -130,6 +130,8 @@
             ./modules/desktop/audio.nix
             ./modules/desktop/fonts.nix
             ./modules/desktop/proxy.nix
+            ./modules/desktop/greeter.nix
+            ./modules/desktop/wallpaper.nix
 
             # Feature layer: the CLI tools the test asserts on (gh, tectonic, kubectl,
             # pi) live here. Gaming/Steam is deliberately not enabled.
@@ -155,6 +157,13 @@
           _module.args.hostFacts = vmFacts;
 
           my.dev.enable = true;
+
+          # The greeter would restart-loop in here: cage needs a usable DRM/GPU device and the
+          # test VM has none. Only the unit is neutered - services.greetd itself has to stay
+          # enabled, because programs.regreet reads its default_session.user at evaluation
+          # time. The files we assert on (/etc/greetd/*, /etc/pam.d/hyprlock) are generated
+          # regardless.
+          systemd.services.greetd.enable = lib.mkForce false;
 
           # profiles/dev.nix also enables the Docker daemon. Nested Docker only slows the
           # VM down (it restart-loops without a proper cgroup setup) and nothing here
@@ -246,6 +255,23 @@
           machine.succeed("nix-store -qR /run/current-system | grep -q -- -rime-ice-")
           rime_user = machine.succeed("cat /home/l1ang70/.local/share/fcitx5/rime/default.custom.yaml")
           assert "__include: rime_ice_suggestion:/" in rime_user, rime_user
+
+          # Login and lock screen are meant to look like the same product: ReGreet on cage
+          # (system-level, greeter user) and hyprlock (user-level config) share the wallpaper
+          # at /etc/wallpaper, the Catppuccin theme, the font and the cursor.
+          machine.succeed("test -f /etc/wallpaper")
+          machine.succeed("test -f /etc/greetd/regreet.toml")
+          regreet_toml = machine.succeed("cat /etc/greetd/regreet.toml")
+          assert '/etc/wallpaper' in regreet_toml, regreet_toml
+          assert "catppuccin-mocha-blue-standard" in regreet_toml, regreet_toml
+          assert "Maple Mono NF CN 12" in regreet_toml, regreet_toml
+
+          # hyprlock authenticates through PAM, and its generated config has to use the
+          # same wallpaper as the greeter
+          machine.succeed("test -f /etc/pam.d/hyprlock")
+          lock_conf = machine.succeed("cat /home/l1ang70/.config/hypr/hyprlock.conf")
+          assert "path=/etc/wallpaper" in lock_conf, lock_conf
+          assert "input-field" in lock_conf, lock_conf
 
           # waybar's IME indicator is the VM-friendly way to toggle fcitx5: the module must
           # be there and its script must emit the JSON waybar expects

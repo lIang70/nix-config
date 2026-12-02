@@ -121,7 +121,7 @@ sudo nixos-install --flake /mnt/home/l1ang70/nix-config#maco
 
 ### 4. Log in
 
-greetd + tuigreet → pick the `Hyprland` session → `SUPER+RETURN` opens a terminal.
+greetd + ReGreet (cage) → pick the `Hyprland` session → `SUPER+RETURN` opens a terminal.
 
 ---
 
@@ -212,7 +212,7 @@ home-manager surface before the next rebuild does.
 - [ ] Remove `continue-on-error: true` from the `format` job once CI is green
 - [ ] Confirm the WiFi model and add targeted config in `network.nix` if needed
 - [ ] Drop a wallpaper at `assets/wallpaper.jpg`
-- [ ] Decide whether to keep greetd or switch to SDDM
+- [x] greetd + ReGreet instead of tuigreet, sharing the wallpaper/theme with hyprlock
 - [ ] `git remote add origin <url>` and push
 
 ---
@@ -277,7 +277,9 @@ Notes:
   `boot.loader.systemd-boot.enable` as a `mkDefault`. If your VM was installed with GRUB
   (`bootctl status` fails, or the VM's original `configuration.nix` mentions
   `boot.loader.grub`), override it there with `boot.loader.grub.devices = [ "/dev/vda" ]`.
-- Log in on tty1 through greetd/tuigreet, pick Hyprland, `SUPER+RETURN` opens Ghostty.
+- Log in through ReGreet on tty1 (cage), pick Hyprland, `SUPER+RETURN` opens Ghostty.
+  If cage ever fails to start on the VM, `Ctrl+Alt+F2` gets you a getty (`cageArgs = [ "-s" ]`
+  keeps VT switching enabled on purpose).
 - `clash-verge`'s service mode works, but TUN needs the guest to be allowed to NAT — plain
   system proxy is the realistic option in a VM.
 - This is a *desktop smoke test*, not maco: aarch64 instead of x86_64, no AMD GPU, no
@@ -299,6 +301,9 @@ deliberate rather than default are:
 | Launcher | `programs.wofi` | styled with the same palette and radius as the bar; `$menu` in `hyprland.nix` starts it |
 | Notifications | `services.mako` | rounded 12px, Catppuccin colours, blue border |
 | Window look | `hypr/hyprland.nix` | `gaps_out 16`, `border_size 3`, gradient border, `blur size 10 passes 3` |
+| Wallpaper (single source) | `modules/desktop/wallpaper.nix` | pinned image exposed at `/etc/wallpaper`, so the greeter (running as `greeter`) can use it too |
+| Login screen | `modules/desktop/greeter.nix` | ReGreet on cage: same wallpaper, Catppuccin theme, Maple Mono, Bibata cursor; `cageArgs = [ "-s" ]` keeps Ctrl+Alt+F* working |
+| Lock screen | `hypr/hyprlock.nix` (+ `programs.hyprlock` for the PAM service) | blurred wallpaper, clock, rounded blue-outlined password field - deliberately the same visual language as the greeter |
 
 Ghostty keeps its own Catppuccin Mocha theme (`programs.ghostty`), so terminal, bar,
 launcher and window borders all use the same palette. To change the accent colour, the

@@ -17,21 +17,13 @@
     withUWSM = true;
   };
 
-  # No display manager; log in on a TTY and run `Hyprland` (or use greetd/tuigreet)
-  # Wayland essentials (polkit/keyring) sit in the same attribute set as the services below
-  services = {
-    greetd = {
-      enable = true;
-      settings = {
-        default_session = {
-          # With withUWSM the recommended form is:
-          #   command = "${pkgs.uwsm}/bin/uwsm start -S -F hyprland-uwsm.desktop";
-          command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd Hyprland";
-          user = "greeter";
-        };
-      };
-    };
+  # Lock screen auth: this module only sets security.pam.services.hyprlock; the look lives in
+  # home/l1ang70/hypr/hyprlock.nix. Without the PAM service hyprlock cannot verify anything.
+  programs.hyprlock.enable = true;
 
+  # Wayland essentials (polkit/keyring) sit in the same attribute set as the services below.
+  # The login screen itself is ReGreet, see modules/desktop/greeter.nix.
+  services = {
     gnome.gnome-keyring.enable = true; # browser/ssh/git credentials
     dbus.enable = true;
     libinput.enable = true;

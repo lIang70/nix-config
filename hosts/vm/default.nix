@@ -23,6 +23,8 @@
     ../../modules/desktop/audio.nix
     ../../modules/desktop/fonts.nix
     ../../modules/desktop/proxy.nix
+    ../../modules/desktop/greeter.nix
+    ../../modules/desktop/wallpaper.nix
 
     # ---- feature layer ----
     # Gaming is imported so the switch exists, then left off below: Steam in a VM is not
