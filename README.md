@@ -273,6 +273,10 @@ Notes:
 - **Display**: give the VM a Virtio GPU (UTM: *Display → Virtio GPU*, 3D acceleration on if
   offered). Hyprland needs a DRM device; without one you only get the text console.
   Software rendering (llvmpipe) is fine for waybar/ghostty, just don't expect high fps.
+- The generated hardware file never carries a boot loader, so `hosts/vm/default.nix` sets
+  `boot.loader.systemd-boot.enable` as a `mkDefault`. If your VM was installed with GRUB
+  (`bootctl status` fails, or the VM's original `configuration.nix` mentions
+  `boot.loader.grub`), override it there with `boot.loader.grub.devices = [ "/dev/vda" ]`.
 - Log in on tty1 through greetd/tuigreet, pick Hyprland, `SUPER+RETURN` opens Ghostty.
 - `clash-verge`'s service mode works, but TUN needs the guest to be allowed to NAT — plain
   system proxy is the realistic option in a VM.

@@ -3,6 +3,7 @@
 # the user layer is shared with maco unchanged.
 {
   hostFacts,
+  lib,
   ...
 }:
 {
@@ -31,6 +32,15 @@
   ];
 
   networking.hostName = hostFacts.name;
+
+  # The generated hardware-configuration.nix never contains a boot loader, so a VM has to
+  # be told which one to use or evaluation stops with "You must set
+  # boot.loader.grub.devices". mkDefault keeps it overridable: if this VM was installed
+  # with GRUB instead (check `bootctl status` or the loader section of the VM's original
+  # configuration.nix), override this and set boot.loader.grub.devices = [ "/dev/vda" ].
+  boot.loader.systemd-boot.enable = lib.mkDefault true;
+  # UTM/QEMU efivars are not always writable; not touching them keeps activation quiet
+  boot.loader.efi.canTouchEfiVariables = lib.mkDefault false;
 
   my.dev.enable = true;
   my.gaming.enable = false;
