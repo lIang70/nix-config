@@ -283,3 +283,25 @@ Notes:
 - This is a *desktop smoke test*, not maco: aarch64 instead of x86_64, no AMD GPU, no
   Steam. For "does the configuration actually build and boot", use CI: `vm-smoke` boots
   `checks.x86_64-linux.smoke` on every push.
+
+---
+
+## 10. Look & feel
+
+The desktop is themed around Catppuccin Mocha, and the pieces that make it look
+deliberate rather than default are:
+
+| What | Where | Notes |
+|---|---|---|
+| Waybar | `home/l1ang70/waybar.nix` | the bar itself is transparent and **each module draws its own rounded pill**; colours per module (cpu yellow, memory mauve, temperature peach, ...) |
+| Wallpaper | `home/l1ang70/hypr/hyprpaper.nix` | a pinned Catppuccin wave (`fetchurl`, fixed commit + hash). Dropping `assets/wallpaper.jpg` overrides it without touching Nix |
+| GTK theme / icons / cursor | `home/l1ang70/default.nix` | `catppuccin-gtk` (overridden from the default frappe/blue to **mocha**/blue), Papirus-Dark icons, Bibata cursors |
+| Launcher | `programs.wofi` | styled with the same palette and radius as the bar; `$menu` in `hyprland.nix` starts it |
+| Notifications | `services.mako` | rounded 12px, Catppuccin colours, blue border |
+| Window look | `hypr/hyprland.nix` | `gaps_out 16`, `border_size 3`, gradient border, `blur size 10 passes 3` |
+
+Ghostty keeps its own Catppuccin Mocha theme (`programs.ghostty`), so terminal, bar,
+launcher and window borders all use the same palette. To change the accent colour, the
+places to touch are `#89b4fa` in `waybar.nix`, `wofi` style, mako `border-color`, the
+`col.active_border` gradient in `hyprland.nix`, and `accents` in the `catppuccin-gtk`
+override.

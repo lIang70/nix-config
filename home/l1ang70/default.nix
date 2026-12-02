@@ -88,14 +88,91 @@
   # committed lazy-lock.json.
   xdg.configFile."nvim".source = inputs.neovim-config;
 
-  # GTK apps inherit the same typeface as the terminal (also what wofi picks up, since it
-  # has no stylesheet)
+  # GTK/Qt look: Catppuccin Mocha (matching the waybar pills and the Hyprland border),
+  # Papirus icons and Bibata cursors. The theme package is overridden from nixpkgs'
+  # default frappe/blue to mocha/blue so the name below resolves.
+  home.pointerCursor = {
+    package = pkgs.bibata-cursors;
+    name = "Bibata-Modern-Classic";
+    size = 24;
+    gtk.enable = true;
+    x11 = {
+      enable = true;
+      defaultCursor = true;
+    };
+  };
+
   gtk = {
     enable = true;
     font = {
       name = "Maple Mono NF CN";
       size = 12;
     };
+    theme = {
+      name = "catppuccin-mocha-blue-standard";
+      package = pkgs.catppuccin-gtk.override {
+        variant = "mocha";
+        accents = [ "blue" ];
+        size = "standard";
+      };
+    };
+    iconTheme = {
+      name = "Papirus-Dark";
+      package = pkgs.papirus-icon-theme;
+    };
+  };
+
+  # wofi is the launcher ($menu in hyprland.nix); style it to match the bar instead of
+  # letting it fall back to its stock white theme
+  programs.wofi = {
+    enable = true;
+    settings = {
+      width = 480;
+      height = 360;
+      location = "center";
+      prompt = "run: ";
+      filter-rate = 1;
+      insensitive = true;
+      allow-images = true;
+      term = "ghostty -e";
+    };
+    style = ''
+      window {
+        background-color: rgba(30, 30, 46, 0.95);
+        border: 2px solid #89b4fa;
+        border-radius: 14px;
+        font-family: "Maple Mono NF CN", "Noto Sans CJK SC", sans-serif;
+        font-size: 14px;
+        color: #cdd6f4;
+      }
+
+      #input {
+        margin: 10px;
+        padding: 6px 10px;
+        border: none;
+        border-radius: 10px;
+        background-color: #313244;
+        color: #cdd6f4;
+      }
+
+      #inner-box {
+        margin: 0 10px 10px 10px;
+      }
+
+      #entry {
+        padding: 6px 10px;
+        border-radius: 10px;
+      }
+
+      #entry:selected {
+        background-color: #89b4fa;
+        color: #1e1e2e;
+      }
+
+      #text:selected {
+        color: #1e1e2e;
+      }
+    '';
   };
 
   # Every programs.* lives in this one attribute set: statix flags a repeated top-level key,
@@ -219,8 +296,17 @@
         # `defaultTimeout` was renamed to this; the old name only warns now
         default-timeout = 8000;
         anchor = "top-right";
-        margin = "8";
+        margin = "10";
         width = "360";
+        padding = "12";
+        # Catppuccin Mocha, same pill radius as the waybar modules
+        background-color = "#1e1e2eF2";
+        text-color = "#cdd6f4";
+        border-color = "#89b4fa";
+        border-size = "2";
+        border-radius = "12";
+        font = "Maple Mono NF CN 11";
+        progress-color = "over #89b4fa";
       };
     };
 

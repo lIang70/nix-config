@@ -44,9 +44,11 @@ _: {
       ];
 
       general = {
-        gaps_in = 4;
-        gaps_out = 8;
-        border_size = 2;
+        # roomier gaps and a thicker gradient border: this is what makes the floating
+        # windows read as "designed" rather than cramped
+        gaps_in = 5;
+        gaps_out = 16;
+        border_size = 3;
         "col.active_border" = "rgba(33ccffee) rgba(00ff99ee) 45deg";
         "col.inactive_border" = "rgba(595959aa)";
         layout = "dwindle";
@@ -60,9 +62,10 @@ _: {
         inactive_opacity = 0.97;
         blur = {
           enabled = true;
-          size = 6;
-          passes = 2;
-          vibrancy = 0.1696;
+          size = 10;
+          passes = 3;
+          vibrancy = 0.2;
+          new_optimizations = true;
         };
         shadow = {
           enabled = true;

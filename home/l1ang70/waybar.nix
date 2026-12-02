@@ -1,3 +1,6 @@
+# Waybar in the "one pill per module" style: the bar itself is transparent and every
+# module draws its own rounded background. Colours are Catppuccin Mocha so they match
+# Ghostty, the Hyprland border gradient and the wallpaper.
 _: {
   programs.waybar = {
     enable = true;
@@ -7,9 +10,10 @@ _: {
       {
         layer = "top";
         position = "top";
-        height = 36;
-        spacing = 6;
-        margin = "0";
+        height = 34;
+        # the pills carry their own margin, so the bar does not need any spacing
+        spacing = 0;
+        margin = "6 8 0 8";
         modules-left = [
           "hyprland/workspaces"
           "hyprland/submap"
@@ -30,60 +34,68 @@ _: {
           format = "{name}";
           on-click = "activate";
           all-outputs = true;
+          persistent-workspaces = {
+            "1" = [ ];
+            "2" = [ ];
+            "3" = [ ];
+            "4" = [ ];
+            "5" = [ ];
+          };
         };
 
         "hyprland/window" = {
-          max-length = 60;
+          format = "{title}";
+          max-length = 48;
           separate-outputs = true;
         };
 
         clock = {
-          format = "{:%Y-%m-%d %H:%M}";
+          format = "{:%H:%M  %d/%m}";
           tooltip-format = "<tt>{calendar}</tt>";
           calendar = {
             format = {
-              today = "<span color='#ff6699'><b>{}</b></span>";
+              today = "<span color='#89b4fa'><b>{}</b></span>";
             };
           };
         };
 
         cpu = {
-          format = "CPU {usage}%";
+          format = " {usage}%";
           interval = 2;
         };
 
         memory = {
-          format = "RAM {used:0.1f}G";
+          format = " {used:0.1f}G";
           interval = 5;
         };
 
         temperature = {
-          format = "{temperatureC}°C";
-          critical-threshold = 90;
-          format-critical = "{temperatureC}°C";
+          format = " {temperatureC}°C";
+          critical-threshold = 85;
+          format-critical = " {temperatureC}°C";
         };
 
         network = {
-          format-wifi = "{essid} ({signalStrength}%)";
-          format-ethernet = "{ifname}";
-          format-disconnected = "disconnected";
+          format-wifi = " {essid}";
+          format-ethernet = " {ifname}";
+          format-disconnected = " offline";
           tooltip-format = "{ifname}\n{ipaddr}/{cidr}\n{bandwidthUpBits} ↑ {bandwidthDownBits} ↓";
           on-click = "nm-connection-editor";
         };
 
         pulseaudio = {
-          format = "VOL {volume}%";
-          format-muted = "muted";
+          format = " {volume}%";
+          format-muted = " muted";
           on-click = "pavucontrol";
         };
 
         tray = {
-          icon-size = 18;
+          icon-size = 16;
           spacing = 8;
         };
 
         "custom/power" = {
-          format = "⏻";
+          format = "";
           tooltip = false;
           on-click = "wlogout --protocol layer-shell -b 4 -T 300 -B 300";
         };
@@ -92,33 +104,28 @@ _: {
 
     style = ''
       * {
-        font-family: "Maple Mono NF CN", "Noto Sans CJK SC", sans-serif;
+        font-family: "Maple Mono NF CN", "Nerd Fonts Symbol", "Noto Sans CJK SC", sans-serif;
         font-size: 13px;
+        font-weight: 600;
         border: none;
         border-radius: 0;
         min-height: 0;
       }
 
+      /* the bar is invisible; only the pills are drawn */
       window#waybar {
-        background: rgba(20, 20, 26, 0.85);
-        color: #e4e4e7;
-      }
-
-      #workspaces button {
-        padding: 0 8px;
-        color: #a1a1aa;
         background: transparent;
+        color: #cdd6f4;
       }
 
-      #workspaces button.active {
-        color: #33ccff;
-        box-shadow: inset 0 -2px 0 #33ccff;
+      window#waybar.hidden {
+        opacity: 0.2;
       }
 
-      #workspaces button.urgent {
-        color: #ff6699;
-      }
-
+      /* one pill per module */
+      #workspaces,
+      #window,
+      #submap,
       #clock,
       #cpu,
       #memory,
@@ -127,16 +134,89 @@ _: {
       #pulseaudio,
       #tray,
       #custom-power {
-        padding: 0 10px;
+        background: rgba(30, 30, 46, 0.88);
+        border-radius: 12px;
+        margin: 0 4px;
+        padding: 0 12px;
+      }
+
+      #workspaces {
+        padding: 0 4px;
+      }
+
+      #workspaces button {
+        padding: 0 8px;
+        margin: 3px 2px;
+        border-radius: 9px;
+        color: #a6adc8;
+        background: transparent;
+      }
+
+      #workspaces button:hover {
+        background: #313244;
+        color: #cdd6f4;
+      }
+
+      #workspaces button.active {
+        background: #89b4fa;
+        color: #1e1e2e;
+      }
+
+      #workspaces button.urgent {
+        background: #f38ba8;
+        color: #1e1e2e;
+      }
+
+      #window {
+        color: #a6adc8;
+      }
+
+      #clock {
+        color: #cdd6f4;
+        font-weight: 700;
+      }
+
+      #cpu {
+        color: #f9e2af;
+      }
+
+      #memory {
+        color: #cba6f7;
+      }
+
+      #temperature {
+        color: #fab387;
       }
 
       #temperature.critical {
-        color: #ff6699;
+        color: #f38ba8;
+      }
+
+      #network {
+        color: #89b4fa;
+      }
+
+      #pulseaudio {
+        color: #94e2d5;
+      }
+
+      #pulseaudio.muted {
+        color: #6c7086;
       }
 
       #custom-power {
-        color: #ff6699;
+        color: #f38ba8;
         font-size: 15px;
+      }
+
+      tooltip {
+        background: #181825;
+        border: 1px solid #45475a;
+        border-radius: 10px;
+      }
+
+      tooltip label {
+        color: #cdd6f4;
       }
     '';
   };
