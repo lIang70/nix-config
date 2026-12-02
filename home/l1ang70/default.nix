@@ -72,6 +72,16 @@
   home.file.".docker/cli-plugins/docker-compose".source =
     "${pkgs.docker-compose}/libexec/docker/cli-plugins/docker-compose";
 
+  # Rime (fcitx5) user data. This is what opts into 雾凇拼音: nixpkgs ships rime-ice as
+  # rime_ice_suggestion.yaml in the shared data dir (the upstream default.yaml is renamed
+  # so it cannot clobber rime-data), and the patch below pulls it in. RIME writes its
+  # compiled dictionaries and userdb next to this file, which is why the directory is not
+  # symlinked wholesale.
+  xdg.dataFile."fcitx5/rime/default.custom.yaml".text = ''
+    patch:
+      __include: rime_ice_suggestion:/
+  '';
+
   # Neovim: the LazyVim configuration lives in its own repo (flake input neovim-config) and
   # is linked in read-only. lazy.nvim still installs plugins at runtime into
   # ~/.local/share/nvim, which stays writable; only `:Lazy update` cannot rewrite the

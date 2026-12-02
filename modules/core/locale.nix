@@ -31,7 +31,18 @@
     inputMethod = {
       enable = true;
       type = "fcitx5";
-      fcitx5.addons = with pkgs; [ fcitx5-rime ];
+      # 雾凇拼音 (rime-ice) on top of the stock rime-data: fcitx5-rime takes its shared
+      # data dir from rimeDataPkgs, so overriding it installs the schemas and the big
+      # cn_dicts dictionaries system-wide. Selecting the schema is a *user* setting,
+      # see the xdg.dataFile default.custom.yaml in home/l1ang70/default.nix.
+      fcitx5.addons = with pkgs; [
+        (fcitx5-rime.override {
+          rimeDataPkgs = [
+            rime-data
+            rime-ice
+          ];
+        })
+      ];
       fcitx5.waylandFrontend = true;
     };
   };

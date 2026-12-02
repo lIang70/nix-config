@@ -232,6 +232,19 @@
               " -c /tmp/broken.conf'"
           )
 
+          # 雾凇拼音: the override must actually reach the system closure. Check the two
+          # things that matter - the addon fcitx5 will load carries the rime-ice data, and
+          # the data is part of /run/current-system at all.
+          addon = machine.succeed(
+              "ls -d /nix/store/*-fcitx5-rime-*/share/rime-data | head -1"
+          ).strip()
+          machine.succeed(f"test -f {addon}/rime_ice.schema.yaml")
+          machine.succeed(f"test -f {addon}/rime_ice_suggestion.yaml")
+          machine.succeed(f"test -d {addon}/cn_dicts")
+          machine.succeed("nix-store -qR /run/current-system | grep -q -- -rime-ice-")
+          rime_user = machine.succeed("cat /home/l1ang70/.local/share/fcitx5/rime/default.custom.yaml")
+          assert "__include: rime_ice_suggestion:/" in rime_user, rime_user
+
           # the proxy module's hardened service comes up
           machine.wait_for_unit("clash-verge.service")
 
