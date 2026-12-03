@@ -154,11 +154,13 @@
       # workspace = [ "1, monitor:DP-1, default:true" ];
 
       bind = [
-        # basics
-        "$mod, RETURN, exec, $terminal"
+        # basics: terminal is Super+T; Super+Return is fullscreen (see below).
+        # Super+D / Super+Shift+D stay free for Ghostty's split panes.
+        "$mod, T, exec, $terminal"
         "$mod, Q, killactive,"
         "$mod SHIFT, Q, exit,"
-        "$mod, D, exec, $menu"
+        # launcher moved to Alt+Space so Super+D can go to Ghostty
+        "ALT, SPACE, exec, $menu"
         # file managers: yazi in the terminal, luciole (GUI, native Wayland) in a window
         "$mod, E, exec, $terminal -e yazi"
         "$mod SHIFT, E, exec, luciole"
@@ -174,8 +176,8 @@
         "$mod SHIFT, L, layoutmsg, preselect r"
         "$mod SHIFT, K, layoutmsg, preselect u"
         "$mod SHIFT, J, layoutmsg, preselect d"
-        "$mod, F, fullscreen, 0"
-        "$mod SHIFT, F, fullscreen, 1"
+        "$mod, RETURN, fullscreen, 0"
+        "$mod SHIFT, RETURN, fullscreen, 1"
 
         # focus
         "$mod, left, movefocus, l"

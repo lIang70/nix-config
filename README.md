@@ -121,7 +121,7 @@ sudo nixos-install --flake /mnt/home/l1ang70/nix-config#maco
 
 ### 4. Log in
 
-greetd + ReGreet (cage) → pick the `Hyprland` session → `SUPER+RETURN` opens a terminal.
+greetd + ReGreet (cage) → pick the `Hyprland` session → `SUPER+T` opens a terminal.
 
 ---
 
@@ -312,7 +312,7 @@ Notes:
   `boot.loader.systemd-boot.enable` as a `mkDefault`. If your VM was installed with GRUB
   (`bootctl status` fails, or the VM's original `configuration.nix` mentions
   `boot.loader.grub`), override it there with `boot.loader.grub.devices = [ "/dev/vda" ]`.
-- Log in through ReGreet on tty1 (cage), pick Hyprland, `SUPER+RETURN` opens Ghostty.
+- Log in through ReGreet on tty1 (cage), pick Hyprland, `SUPER+T` opens Ghostty.
   If cage ever fails to start on the VM, `Ctrl+Alt+F2` gets you a getty (`cageArgs = [ "-s" ]`
   keeps VT switching enabled on purpose).
 - `clash-verge`'s service mode works, but TUN needs the guest to be allowed to NAT — plain
@@ -333,7 +333,7 @@ deliberate rather than default are:
 | Desktop shell | Noctalia (`~/.config/noctalia/config.toml`, systemd user service) | bar + launcher + notifications + wallpaper + clipboard + session menu + lock screen in one process; palette `builtin = "Catppuccin"`; replaces waybar/anyrun/mako/wofi/wlogout/hyprpaper/hyprlock |
 | Wallpaper | `modules/desktop/wallpaper.nix` + Noctalia | pinned image at `/etc/wallpaper` (shared with the greeter); dropping `assets/wallpaper.jpg` overrides it without touching Nix |
 | GTK theme / icons / cursor | `home/l1ang70/default.nix` | `catppuccin-gtk` (overridden from the default frappe/blue to **mocha**/blue), Papirus-Dark icons, Bibata cursors |
-| Launcher | Noctalia panel (`noctalia msg panel-toggle launcher`) | `SUPER+D`; also `SUPER+C` for the clipboard panel |
+| Launcher | Noctalia panel (`noctalia msg panel-toggle launcher`) | `ALT+SPACE`; also `SUPER+C` for the clipboard panel |
 | Notifications | Noctalia's daemon (`[notification] enable_daemon`) | mako and its config are gone |
 | Window look | `hypr/hyprland.nix` | `gaps_out 16`, `border_size 3`, gradient border, `blur size 10 passes 3` |
 | Wallpaper (single source) | `modules/desktop/wallpaper.nix` | pinned image exposed at `/etc/wallpaper`, so the greeter (running as `greeter`) can use it too |

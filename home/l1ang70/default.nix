@@ -244,6 +244,12 @@ in
         font-family = "Maple Mono NF CN";
         font-size = 10;
         theme = "Catppuccin Mocha";
+        # macOS-style pane splits: Ghostty's Cmd+D / Cmd+Shift+D become Super+D /
+        # Super+Shift+D on Linux. Hyprland no longer binds Super+D, so Ghostty receives it.
+        keybind = [
+          "super+d=new_split:right"
+          "super+shift+d=new_split:down"
+        ];
         # Pure translucency, no blur: no compositor effect, so it costs almost nothing
         background-opacity = "0.92";
         shell-integration = "fish";
