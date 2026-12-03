@@ -37,6 +37,19 @@
       # scripting / services
       nodejs_22
       pnpm
+      # JS/TS/Vue: node alone has no compiler or language tooling
+      typescript # tsc + tsserver
+      typescript-language-server # LSP used by nvim
+      vue-language-server # Volar: .vue files (template + script + style)
+      eslint # linter; the project decides which config it picks up
+      prettier # formatter
+      # Lua (this repo's nvim config and any nvim plugin work are Lua)
+      lua5_4
+      # top-level `luarocks` is built against lua 5.2; take the one from the 5.4 package set
+      # so `lua` and `luarocks` agree
+      lua5_4.pkgs.luarocks
+      lua-language-server
+      stylua # matches the stylua.toml in the neovim-config repo
       python3
       uv
       go
