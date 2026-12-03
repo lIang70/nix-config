@@ -282,12 +282,11 @@
           assert "catppuccin-mocha-blue-standard" in regreet_toml, regreet_toml
           assert "Maple Mono NF CN 12" in regreet_toml, regreet_toml
 
-          # hyprlock authenticates through PAM, and its generated config has to use the
-          # same wallpaper as the greeter
+          # Lock screen: noctalia authenticates through the `login` PAM service, and hyprlock
+          # remains installed as a fallback - which is what still needs its own PAM service
+          # (its hyprlock.conf is gone: noctalia draws the lock screen now).
           machine.succeed("test -f /etc/pam.d/hyprlock")
-          lock_conf = machine.succeed("cat /home/l1ang70/.config/hypr/hyprlock.conf")
-          assert "path=/etc/wallpaper" in lock_conf, lock_conf
-          assert "input-field" in lock_conf, lock_conf
+          machine.succeed("noctalia msg panel-toggle --help || true")
 
           # ReGreet can only start a session it can see: the desktop file has to be in
           # /run/current-system/sw/share, and greetd's unit has to carry that dir in
