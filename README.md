@@ -27,10 +27,9 @@ flake.nix                     # entry point: inputs + hostFacts + nixosConfigura
 │   ├── desktop/              #   hyprland session/portal, pipewire, fonts, flatpak
 │   └── profiles/             #   feature switches: my.dev.enable / my.gaming.enable
 ├── home/l1ang70/             # user layer (home-manager)
-│   ├── default.nix           #   user packages, fish, ghostty, git, nvim link, mako
+│   ├── default.nix           #   user packages, fish, ghostty, noctalia config, nvim link
 │   ├── starship.toml         #   prompt config (ported from macOS)
-│   ├── hypr/                 #   the Hyprland config itself + hypridle + hyprpaper
-│   └── waybar.nix
+│   └── hypr/                 #   the Hyprland config itself + hypridle
 └── assets/wallpaper.jpg      # desktop wallpaper (skipped automatically if missing)
 ```
 
@@ -272,7 +271,7 @@ Notes:
   if you care about the placeholder that CI relies on (CI stubs placeholders anyway).
 - **Display**: give the VM a Virtio GPU (UTM: *Display → Virtio GPU*, 3D acceleration on if
   offered). Hyprland needs a DRM device; without one you only get the text console.
-  Software rendering (llvmpipe) is fine for waybar/ghostty, just don't expect high fps.
+  Software rendering (llvmpipe) is fine for ghostty and the shell, just don't expect high fps.
 - The generated hardware file never carries a boot loader, so `hosts/vm/default.nix` sets
   `boot.loader.systemd-boot.enable` as a `mkDefault`. If your VM was installed with GRUB
   (`bootctl status` fails, or the VM's original `configuration.nix` mentions
@@ -307,6 +306,6 @@ deliberate rather than default are:
 
 Ghostty keeps its own Catppuccin Mocha theme (`programs.ghostty`), so terminal, bar,
 launcher and window borders all use the same palette. To change the accent colour, the
-places to touch are `#89b4fa` in `waybar.nix`, `wofi` style, mako `border-color`, the
-`col.active_border` gradient in `hyprland.nix`, and `accents` in the `catppuccin-gtk`
+places to touch are `[theme] builtin` in noctalia's `config.toml` (or a community palette),
+the `col.active_border` gradient in `hyprland.nix`, and `accents` in the `catppuccin-gtk`
 override.

@@ -36,6 +36,7 @@
   nixpkgs.config.allowUnfree = true;
 
   environment.systemPackages = with pkgs; [
+    # base system tools: available even if my.dev is off, so the machine stays usable
     git
     curl
     wget

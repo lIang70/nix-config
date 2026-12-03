@@ -54,13 +54,12 @@
       uv
       go
       # utilities
-      jq
+      # jq and neovim come from modules/core/nix.nix (they must exist even without my.dev)
       yq
       ripgrep
       fd
       fzf
       tmux
-      neovim
       direnv
       nix-direnv
       # git / GitHub

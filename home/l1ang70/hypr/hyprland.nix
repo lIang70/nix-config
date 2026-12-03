@@ -40,16 +40,12 @@
 
       monitor = [ ",preferred,auto,1" ];
 
-      # Only things without a systemd user unit belong here. waybar
-      # (programs.waybar.systemd), hypridle and cliphist (services.hypridle /
-      # services.cliphist) are already started by systemd when the session comes up;
-      # listing them here as well gives a second bar on top of the first one.
-      # hyprpaper likewise comes from services.hyprpaper.
-      # Noctalia is started by systemd (systemd.user.services.noctalia); mako is gone
-      # because noctalia runs the notification daemon.
+      # Only things without a systemd user unit belong here. The desktop shell
+      # (noctalia), idle daemon (hypridle) and notification daemon (noctalia's) are all
+      # systemd user services, so listing them here would start a second copy - that is
+      # what put two bars on screen back when waybar was in the picture.
       exec-once = [
-        "fcitx5 -d"
-        "nm-applet --indicator"
+        "fcitx5 -d" # input method; not managed by systemd
       ];
 
       env = [

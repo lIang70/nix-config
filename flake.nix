@@ -273,7 +273,7 @@
           assert "Name=rime" in fcitx_profile, fcitx_profile
 
           # Login and lock screen are meant to look like the same product: ReGreet on cage
-          # (system-level, greeter user) and hyprlock (user-level config) share the wallpaper
+          # (system-level, greeter user) and noctalia's lock screen share the wallpaper
           # at /etc/wallpaper, the Catppuccin theme, the font and the cursor.
           machine.succeed("test -f /etc/wallpaper")
           machine.succeed("test -f /etc/greetd/regreet.toml")
@@ -282,10 +282,10 @@
           assert "catppuccin-mocha-blue-standard" in regreet_toml, regreet_toml
           assert "Maple Mono NF CN 12" in regreet_toml, regreet_toml
 
-          # Lock screen: noctalia authenticates through the `login` PAM service, and hyprlock
-          # remains installed as a fallback - which is what still needs its own PAM service
-          # (its hyprlock.conf is gone: noctalia draws the lock screen now).
-          machine.succeed("test -f /etc/pam.d/hyprlock")
+          # Lock screen: noctalia authenticates through the `login` PAM service, which NixOS
+          # ships. hyprlock is gone (no package, no PAM service, no config), so there must be
+          # no /etc/pam.d/hyprlock any more.
+          machine.fail("test -e /etc/pam.d/hyprlock")
 
           # ReGreet can only start a session it can see: the desktop file has to be in
           # /run/current-system/sw/share, and greetd's unit has to carry that dir in
