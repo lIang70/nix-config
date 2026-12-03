@@ -2,8 +2,7 @@
 #
 # Noctalia is a user-level application (home/l1ang70/default.nix owns its config and its
 # systemd user unit), but a few things it depends on have to exist system-wide.
-_:
-{
+_: {
   # Noctalia plays freedesktop sound-theme sounds for its OSDs and notifications; without
   # this the sound theme is missing and those are silent.
   xdg.sounds.enable = true;

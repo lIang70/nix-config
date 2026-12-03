@@ -329,6 +329,12 @@
           # yazi is a home-manager package, so it lives on the user's profile, not in
           # /run/current-system/sw - hence `su -` here while the tools above are system-wide
           machine.succeed("su - l1ang70 -c 'yazi --version'")
+          # Go/Rust state belongs under ~/Devops (fish sets GOPATH/CARGO_HOME/RUSTUP_HOME)
+          fish_conf = machine.succeed("cat /home/l1ang70/.config/fish/config.fish")
+          assert "$HOME/Devops/go" in fish_conf, fish_conf
+          assert "$HOME/Devops/rust/cargo" in fish_conf, fish_conf
+          assert "$HOME/Devops/rust/rustup" in fish_conf, fish_conf
+
           # screenshots go through noctalia now (grim/slurp/satty are not installed), so the
           # IPC surface the binds call has to exist
           machine.succeed("su - l1ang70 -c 'noctalia msg --help'")

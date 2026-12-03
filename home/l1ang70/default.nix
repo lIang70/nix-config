@@ -199,16 +199,23 @@ in
         # No greeting
         set -g fish_greeting
 
-        # Go
-        set -gx GOPATH $HOME/Tools/go
+        # Go: module cache and `go install` binaries live under ~/Devops, so they are easy to
+        # back up and easy to wipe independently of the home directory
+        set -gx GOPATH $HOME/Devops/go
         set -gx GOPROXY https://goproxy.cn,https://goproxy.io,direct
+
+        # Rust: cargo's registry cache and `cargo install` binaries under ~/Devops as well.
+        # rustc/cargo come from nixpkgs (no rustup), so RUSTUP_HOME only matters if rustup is
+        # ever added; keeping it here means one place holds all Rust state.
+        set -gx CARGO_HOME $HOME/Devops/rust/cargo
+        set -gx RUSTUP_HOME $HOME/Devops/rust/rustup
 
         # PATH
         fish_add_path -g $HOME/bin $GOPATH/bin $HOME/.local/bin
 
-        # Rust (cargo)
-        if test -d $HOME/.cargo/bin
-            fish_add_path -g $HOME/.cargo/bin
+        # cargo's bin dir only exists after the first `cargo install`
+        if test -d $CARGO_HOME/bin
+            fish_add_path -g $CARGO_HOME/bin
         end
 
         # pyenv / fnm: only wired up when they happen to be installed
