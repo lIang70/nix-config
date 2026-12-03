@@ -4,6 +4,24 @@
   pkgs,
   ...
 }:
+let
+  # Luciole comes from its own flake (upstream maintains the nix package). On aarch64 its
+  # source trips two false positives in GCC's constexpr handling of std::vector
+  # ("may be used uninitialized" / "is not a constant expression"), so build it with GCC 15
+  # from luciole's own nixpkgs and demote that one warning back to a warning.
+  luciole =
+    let
+      system = pkgs.stdenv.hostPlatform.system;
+      base = inputs.luciole.packages.${system}.default;
+      theirPkgs = inputs.luciole.inputs.nixpkgs.legacyPackages.${system};
+    in
+    if pkgs.stdenv.hostPlatform.isAarch64 then
+      (base.override { stdenv = theirPkgs.gcc15Stdenv; }).overrideAttrs (_: {
+        NIX_CFLAGS_COMPILE = "-Wno-error=maybe-uninitialized -Wno-error=uninitialized";
+      })
+    else
+      base;
+in
 {
   imports = [
     ./hypr
@@ -31,7 +49,7 @@
       # lock screen. Replaces waybar / anyrun / mako / wofi / wlogout / hyprpaper / hyprlock.
       noctalia
       # native Wayland file manager (GUI), same project family as noctalia
-      inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
+      luciole
       # browser: Google Chrome (unfree, allowed in modules/core/nix.nix). Wayland comes from
       # NIXOS_OZONE_WL=1 plus the ELECTRON_OZONE_PLATFORM_HINT set in modules/desktop/hyprland.nix.
       google-chrome

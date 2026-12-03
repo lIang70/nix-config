@@ -188,8 +188,6 @@
         };
 
         testScript = ''
-          import json
-
           start_all()
           machine.wait_for_unit("multi-user.target")
 
