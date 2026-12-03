@@ -22,7 +22,7 @@ flake.nix                     # entry point: inputs + hostFacts + nixosConfigura
 │   ├── hardware/             #   capabilities, one file per thing the board has
 │   │   ├── cpu/amd.nix       #     CPU family (imports the nixos-hardware profile)
 │   │   ├── gpu/amd.nix       #     GPU stack, 32-bit Mesa, Vulkan tooling
-│   │   ├── network.nix       #     NetworkManager + NIC quirks
+│   │   ├── network.nix       #     NetworkManager + firmware + NIC quirks
 │   │   └── bluetooth.nix
 │   ├── desktop/              #   hyprland session/portal, pipewire, fonts, flatpak
 │   └── profiles/             #   feature switches: my.dev.enable / my.gaming.enable
@@ -181,8 +181,12 @@ home-manager surface before the next rebuild does.
 
 - **i226-V link drops**: `modules/hardware/network.nix` keeps a commented-out
   `pcie_aspm=off` workaround.
-- **WiFi card model**: varies by production batch (MT7921/MT7922 or AX210). 26.05 ships
-  drivers for all of them, but confirm with `lspci -nn | grep -i net` first.
+- **WiFi card model**: varies by production batch (MT7921/MT7922 or AX200/AX210). 26.05 ships
+  drivers for all of them, but confirm with `lspci -nn | grep -i net` first. The firmware
+  itself is not free, so `network.nix` sets `hardware.enableRedistributableFirmware`; without
+  it the card appears in `lspci` but `dmesg` complains about a missing `*.ucode`.
+- **WiFi link drops**: same PCIe power-management family as the i226-V issue. `network.nix`
+  keeps a commented-out `options iwlwifi power_save=0`.
 - **Top-mounted fingerprint reader (Windows Hello)**: Goodix devices are basically a dead
   end on Linux; `fprintd` does not support them.
 - **Audio**: Phoenix/Hawk Point need `sof-firmware` (already enabled in
@@ -209,7 +213,8 @@ home-manager surface before the next rebuild does.
 - [ ] Generate the real `hosts/maco/hardware-configuration.nix`
 - [ ] Commit the generated `flake.lock` after the first `nixos-rebuild`
 - [ ] Remove `continue-on-error: true` from the `format` job once CI is green
-- [ ] Confirm the WiFi model and add targeted config in `network.nix` if needed
+- [x] Enable `hardware.enableRedistributableFirmware` so iwlwifi/mt7921e can load blobs
+- [ ] Confirm the WiFi model with `lspci -nn | grep -i net` once the machine runs
 - [ ] Drop a wallpaper at `assets/wallpaper.jpg`
 - [x] greetd + ReGreet instead of tuigreet, sharing the wallpaper/theme with hyprlock
 - [ ] `git remote add origin <url>` and push

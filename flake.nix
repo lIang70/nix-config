@@ -25,6 +25,10 @@
       flake = false;
     };
 
+    # Second nixpkgs, used only where 26.05 is too old: WeChat refuses to log in on
+    # 4.1.1.4 ("version too low") while unstable ships the current 4.1.13.29.
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+
     # Luciole, the native Wayland file manager from the Noctalia project. Upstream ships
     # and maintains its own nix package (targeting nixpkgs-unstable), so it is consumed as a
     # flake input instead of being repackaged here.
