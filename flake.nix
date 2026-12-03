@@ -5,6 +5,11 @@
     # Switch this line to github:NixOS/nixpkgs/nixos-unstable to track unstable
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
+    # Only for packages that 26.05 does not carry yet (currently cc-switch 3.16.5).
+    # Deliberately not following `nixpkgs`: following would evaluate it against 26.05,
+    # where the attribute does not exist.
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+
     # Generic hardware modules per machine/platform (CPU power management, GPUs, ...)
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware/master";
@@ -345,8 +350,9 @@
           # IPC surface the binds call has to exist
           machine.succeed("su - l1ang70 -c 'noctalia msg --help'")
 
-          # cc-switch-cli (packaged from upstream's static musl binary)
-          machine.succeed("cc-switch --version")
+          # cc-switch GUI is a home-manager package; just make sure the binary is there
+          # (starting it needs a display, which the test VM does not have)
+          machine.succeed("su - l1ang70 -c 'command -v cc-switch'")
           # Chrome is a home-manager package; just make sure the binary is there (starting it
           # needs a display, which the test VM does not have)
           machine.succeed("su - l1ang70 -c 'command -v google-chrome'")

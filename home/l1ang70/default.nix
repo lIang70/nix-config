@@ -24,6 +24,9 @@ let
 
   # nixos-26.05 pins Noctalia 5.0.1; take 5.6.0 from the upstream flake instead.
   noctalia = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+  # nixos-26.05 has no cc-switch at all; unstable currently ships the GUI 3.16.5.
+  ccSwitch = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.cc-switch;
 in
 {
   imports = [
@@ -85,6 +88,9 @@ in
       btop
       lazygit
       tealdeer
+      # GUI provider switcher (replaces the old CLI). It owns ~/.cc-switch and
+      # creates a fresh SQLite database on first launch.
+      ccSwitch
       # shell
       fish
     ];

@@ -85,9 +85,6 @@
       # agent CLIs (pi is the one driven from this repo; drop the line if unused). Taken
       # from the upstream flake, because nixpkgs 26.05 still ships 0.75.4.
       inputs.pi.packages.${pkgs.stdenv.hostPlatform.system}.pi
-      # provider-config switcher for Claude Code / Codex / Gemini / OpenCode / Pi.
-      # Prebuilt static musl binary, packaged in pkgs/cc-switch-cli.
-      (callPackage ../../pkgs/cc-switch-cli { })
       # containers
       docker-compose
       distrobox
