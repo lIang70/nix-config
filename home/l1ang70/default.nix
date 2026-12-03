@@ -137,9 +137,29 @@ in
     # so it cannot clobber rime-data), and the patch below pulls it in. RIME writes its
     # compiled dictionaries and userdb next to this file, which is why the directory is not
     # symlinked wholesale.
+    #
+    # `ascii_punct reset: 1` makes English punctuation the default. Without it rime-ice
+    # resets this switch to Chinese punctuation on every deploy/restart, and because this
+    # file is a read-only home-manager symlink, changing it from the Rime UI cannot stick.
     dataFile."fcitx5/rime/default.custom.yaml".text = ''
       patch:
         __include: rime_ice_suggestion:/
+        switches:
+          - name: ascii_mode
+            states: [ 中, Ａ ]
+          - name: ascii_punct
+            reset: 1
+            states: [ ¥, $ ]
+          - name: traditionalization
+            states: [ 简, 繁 ]
+          - name: emoji
+            reset: 1
+            states: [ 💀, 😄 ]
+          - name: full_shape
+            states: [ 半角, 全角 ]
+          - name: search_single_char
+            states: [ 正常, 单字 ]
+            abbrev: [ 词, 单 ]
     '';
   };
 
