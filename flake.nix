@@ -29,6 +29,15 @@
     # and maintains its own nix package (targeting nixpkgs-unstable), so it is consumed as a
     # flake input instead of being repackaged here.
     luciole.url = "github:noctalia-dev/luciole";
+
+    # Pi coding agent. nixpkgs (even nixos-unstable) lags upstream releases: 26.05 ships
+    # 0.75.4 while upstream is already on 1.x. Upstream maintains its own Nix package, so
+    # follow its `stable` branch (latest release, currently v1.8.0) and build it against
+    # this repo's nixpkgs instead of pulling a second copy.
+    pi = {
+      url = "github:earendil-works/pi/stable";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
