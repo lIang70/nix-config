@@ -242,7 +242,7 @@ in
       enableFishIntegration = true;
       settings = {
         font-family = "Maple Mono NF CN";
-        font-size = 14;
+        font-size = 10;
         theme = "Catppuccin Mocha";
         # Pure translucency, no blur: no compositor effect, so it costs almost nothing
         background-opacity = "0.92";
