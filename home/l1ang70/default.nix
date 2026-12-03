@@ -104,8 +104,9 @@ in
       "nvim".source = inputs.neovim-config;
 
       # fcitx5's input method list. Without this the profile is empty, so `fcitx5-remote -t`
-      # (the SUPER+SPACE bind and the waybar pill) toggles between nothing and nothing, which
-      # is why it looked like "the keyboard does not respond". Rime has to be *in* the group
+      # (the SUPER+SPACE bind and the Noctalia bar's input-method pill) toggles between
+      # nothing and nothing, which is why it looked like "the keyboard does not respond".
+      # Rime has to be *in* the group
       # for it to be switchable at all. fcitx5 rewrites this file when you edit IMEs in
       # configtool, so change the list here instead - the file is a read-only store symlink
       # on purpose.
@@ -139,7 +140,7 @@ in
     '';
   };
 
-  # GTK/Qt look: Catppuccin Mocha (matching the waybar pills and the Hyprland border),
+  # GTK/Qt look: Catppuccin Mocha (matching the Noctalia bar and the Hyprland border),
   # Papirus icons and Bibata cursors. The theme package is overridden from nixpkgs'
   # default frappe/blue to mocha/blue so the name below resolves.
   home.pointerCursor = {

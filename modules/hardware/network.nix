@@ -22,7 +22,7 @@
 
   environment.systemPackages = with pkgs; [
     ethtool
-    networkmanagerapplet # network tray in waybar
+    networkmanagerapplet # network tray in the Noctalia bar
     iw
   ];
 

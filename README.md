@@ -95,8 +95,9 @@ sudo nixos-generate-config --show-hardware-config \
 (Still inside the ISO: `sudo nixos-generate-config --root /mnt`, then
 `cp /mnt/etc/nixos/hardware-configuration.nix ~/nix-config/hosts/maco/`.)
 
-> Until this is done, `hosts/maco/hardware-configuration.nix` is a `throw`, so a build
-> fails immediately and tells you exactly what is missing.
+> The committed `hosts/maco/hardware-configuration.nix` already contains the output for
+> this machine, so a fresh clone builds as-is. Regenerate it only after a hardware change
+> (new disk, different partition layout, ...).
 
 ### 3. Clone the repo and build
 
@@ -160,13 +161,13 @@ The host list is **derived from the flake**, so a new `nixosConfigurations.<name
 without touching the workflow. Every matrix job replaces each `hosts/*/hardware-configuration.nix`
 that is still the committed `throw` placeholder with `.github/ci/hardware-configuration.nix`,
 because `nix flake check` evaluates all hosts at once; hosts with their real generated file
-committed are evaluated as-is.
+committed (`maco`) are evaluated as-is.
 
-Why the "fake hardware": the committed `hosts/maco/hardware-configuration.nix` is a `throw`
-placeholder (the real content can only be generated on the machine), and CI has no such
-disk, so `.github/ci/hardware-configuration.nix` has to be copied over it before evaluation
-succeeds. CI only evaluates, it never builds packages, so it finishes in well under a
-minute instead of pulling the whole Steam closure.
+Why the "fake hardware": CI has no access to the target disks, so a host that has not
+committed its generated hardware file yet would fail evaluation. The stub is only copied
+over those `throw` placeholders; a real `hardware-configuration.nix` is never touched. CI
+only evaluates, it never builds packages, so it finishes in well under a minute instead of
+pulling the whole Steam closure.
 
 There is also a weekly scheduled run so breaking changes in upstream nixpkgs /
 home-manager surface before the next rebuild does.
@@ -210,13 +211,13 @@ home-manager surface before the next rebuild does.
 
 ## 6. TODO
 
-- [ ] Generate the real `hosts/maco/hardware-configuration.nix`
-- [ ] Commit the generated `flake.lock` after the first `nixos-rebuild`
-- [ ] Remove `continue-on-error: true` from the `format` job once CI is green
+- [x] Generate the real `hosts/maco/hardware-configuration.nix`
+- [x] Commit the generated `flake.lock` after the first `nixos-rebuild`
+- [x] Remove `continue-on-error: true` from the `format` job once CI is green
 - [x] Enable `hardware.enableRedistributableFirmware` so iwlwifi/mt7921e can load blobs
 - [ ] Confirm the WiFi model with `lspci -nn | grep -i net` once the machine runs
-- [ ] Drop a wallpaper at `assets/wallpaper.jpg`
-- [x] greetd + ReGreet instead of tuigreet, sharing the wallpaper/theme with hyprlock
+- [x] Provide a wallpaper at `/etc/wallpaper` (pinned fetchurl; `assets/wallpaper.jpg` is an optional override)
+- [x] greetd + ReGreet instead of tuigreet, sharing the wallpaper/theme with the Noctalia lock screen
 - [ ] `git remote add origin <url>` and push
 
 ---
@@ -337,7 +338,7 @@ deliberate rather than default are:
 | Window look | `hypr/hyprland.nix` | `gaps_out 16`, `border_size 3`, gradient border, `blur size 10 passes 3` |
 | Wallpaper (single source) | `modules/desktop/wallpaper.nix` | pinned image exposed at `/etc/wallpaper`, so the greeter (running as `greeter`) can use it too |
 | Login screen | `modules/desktop/greeter.nix` | ReGreet on cage: same wallpaper, Catppuccin theme, Maple Mono, Bibata cursor; `cageArgs = [ "-s" ]` keeps Ctrl+Alt+F* working |
-| Lock screen | Noctalia (`noctalia msg session lock`, also hypridle's `lock_cmd`) | hyprlock is still installed as a fallback, with its PAM service |
+| Lock screen | Noctalia (`noctalia msg session lock`, also hypridle's `lock_cmd`) | hyprlock and its PAM service are gone; the smoke test asserts `/etc/pam.d/hyprlock` does not exist |
 
 Ghostty keeps its own Catppuccin Mocha theme (`programs.ghostty`), so terminal, bar,
 launcher and window borders all use the same palette. To change the accent colour, the

@@ -38,7 +38,7 @@
   networking.hostName = hostFacts.name;
 
   # Same user layer as maco. Without this the VM would boot a bare system: no ghostty, no
-  # hyprland/waybar config, no fish aliases - all of that lives in home/.
+  # Hyprland/Noctalia config, no fish aliases - all of that lives in home/.
   home-manager.users.l1ang70 = import ../../home/l1ang70;
 
   # The generated hardware-configuration.nix never contains a boot loader, so a VM has to
