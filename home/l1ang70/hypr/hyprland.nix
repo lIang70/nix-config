@@ -167,7 +167,13 @@
         "$mod, B, exec, $terminal --title=btop -e btop"
         "$mod, V, togglefloating,"
         "$mod, P, pseudo,"
+        # Super+J only *toggles* the direction used by the next window; it does not
+        # create a split. These preselect an explicit side for the next window instead.
         "$mod, J, layoutmsg, togglesplit"
+        "$mod SHIFT, H, layoutmsg, preselect l"
+        "$mod SHIFT, L, layoutmsg, preselect r"
+        "$mod SHIFT, K, layoutmsg, preselect u"
+        "$mod SHIFT, J, layoutmsg, preselect d"
         "$mod, F, fullscreen, 0"
         "$mod SHIFT, F, fullscreen, 1"
 
