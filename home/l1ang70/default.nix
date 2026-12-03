@@ -300,6 +300,10 @@
     enable_daemon = true
     show_app_name = true
     show_actions = true
+    # default is 360 px, which truncates diagnostic messages; 480 is near the maximum
+    width = 480
+    keep_dismissed_in_history = true
+    history_retention_hours = 72
 
     [lockscreen]
     fingerprint = false
