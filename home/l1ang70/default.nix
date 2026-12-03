@@ -289,7 +289,6 @@ in
 
     bat.enable = true;
     eza.enable = true;
-    htop.enable = true;
 
     # yazi: TUI file manager, launched with SUPER+E in Ghostty. nixpkgs wraps it with the
     # optional deps it wants for previews (ffmpeg-headless, poppler-utils, chafa, fd,

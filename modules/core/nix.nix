@@ -43,8 +43,7 @@
     unzip
     zip
     file
-    htop
-    btop
+    btop # the only process/resource monitor; htop is not installed
     jq
     pciutils
     usbutils
