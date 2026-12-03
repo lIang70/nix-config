@@ -202,8 +202,9 @@
         "$mod, mouse_up, workspace, e-1"
 
         # screenshot / lock screen / clipboard
-        "$mod, S, exec, grim -g \"$(slurp)\" - | satty --filename -"
-        "$mod, A, exec, grim -g \"$(slurp)\" - | wl-copy"
+        # screenshots: region (with noctalia's annotation overlay) and whole screen
+        "$mod, S, exec, noctalia msg screenshot-region"
+        "$mod, A, exec, noctalia msg screenshot-fullscreen"
         "$mod, ESCAPE, exec, noctalia msg session lock"
         "$mod SHIFT, ESCAPE, exec, noctalia msg panel-toggle session-menu"
         "$mod, C, exec, noctalia msg panel-toggle clipboard"

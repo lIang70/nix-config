@@ -17,11 +17,10 @@
     withUWSM = true;
   };
 
-  # Lock screen auth: this module only sets security.pam.services.hyprlock; the look lives in
-  # home/l1ang70/hypr/hyprlock.nix. Without the PAM service hyprlock cannot verify anything.
-  # Noctalia plays freedesktop sound-theme sounds for its OSDs
-  xdg.sounds.enable = true;
-
+  # Noctalia (the desktop shell, user layer) authenticates its lock screen through the
+  # `login` PAM service, which NixOS already provides. This stays enabled only so that
+  # hyprlock remains usable as a fallback lock screen - it needs its own PAM service.
+  # `xdg.sounds` and any other shell prerequisites live in modules/desktop/shell.nix.
   programs.hyprlock.enable = true;
 
   # Wayland essentials (polkit/keyring) sit in the same attribute set as the services below.
@@ -58,21 +57,18 @@
   security.polkit.enable = true;
 
   # Touchpad gestures / clipboard / screenshot toolchain
+  # Only what still has a job: the session glue around the compositor. Wallpaper, clipboard
+  # history, notifications and screenshots are all handled by noctalia now, so hyprpaper,
+  # cliphist, mako, grim, slurp and satty are gone from here.
   environment.systemPackages = with pkgs; [
-    hyprpaper
-    hypridle
-    hyprlock
+    hypridle # idle daemon; its lock_cmd calls `noctalia msg session lock`
+    hyprlock # fallback lock screen only
     hyprpolkitagent
-    wl-clipboard
-    cliphist
-    grim
-    slurp
-    satty
+    wl-clipboard # wl-copy/wl-paste are used by scripts and by nvim
     wtype
     brightnessctl
     playerctl
-    libnotify
-    mako
+    libnotify # notify-send for scripts
     pavucontrol
     xdg-utils
   ];

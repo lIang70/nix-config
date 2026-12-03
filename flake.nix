@@ -329,6 +329,10 @@
           # yazi is a home-manager package, so it lives on the user's profile, not in
           # /run/current-system/sw - hence `su -` here while the tools above are system-wide
           machine.succeed("su - l1ang70 -c 'yazi --version'")
+          # screenshots go through noctalia now (grim/slurp/satty are not installed), so the
+          # IPC surface the binds call has to exist
+          machine.succeed("su - l1ang70 -c 'noctalia msg --help'")
+
           # cc-switch-cli (packaged from upstream's static musl binary)
           machine.succeed("cc-switch --version")
           # Chrome is a home-manager package; just make sure the binary is there (starting it

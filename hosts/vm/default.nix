@@ -25,6 +25,7 @@
     ../../modules/desktop/flatpak.nix
     ../../modules/desktop/proxy.nix
     ../../modules/desktop/greeter.nix
+    ../../modules/desktop/shell.nix
     ../../modules/desktop/wallpaper.nix
 
     # ---- feature layer ----
