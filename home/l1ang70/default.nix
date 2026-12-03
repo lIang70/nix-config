@@ -273,6 +273,11 @@ in
         push.autoSetupRemote = true;
         core.editor = "nvim";
         diff.colorMoved = "zebra";
+
+        # gh keeps the GitHub token in the keyring; this is the helper `gh auth setup-git`
+        # would normally add. It cannot do that here because home-manager renders
+        # ~/.config/git/config read-only, so wire it up declaratively instead.
+        credential."https://github.com".helper = "!${pkgs.gh}/bin/gh auth git-credential";
       };
     };
 
