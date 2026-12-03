@@ -7,7 +7,6 @@
 {
   imports = [
     ./hypr
-    ./waybar.nix
   ];
 
   home = {
@@ -28,8 +27,11 @@
     ];
 
     packages = with pkgs; [
-      # terminal / launcher
-      wofi
+      # desktop shell: bar, launcher, notifications, wallpaper, clipboard, session menu,
+      # lock screen. Replaces waybar / anyrun / mako / wofi / wlogout / hyprpaper / hyprlock.
+      noctalia
+      # native Wayland file manager (GUI), same project family as noctalia
+      inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
       # browser: Google Chrome (unfree, allowed in modules/core/nix.nix). Wayland comes from
       # NIXOS_OZONE_WL=1 plus the ELECTRON_OZONE_PLATFORM_HINT set in modules/desktop/hyprland.nix.
       google-chrome
@@ -62,7 +64,6 @@
       btop
       lazygit
       tealdeer
-      wlogout
       # shell
       fish
     ];
@@ -152,59 +153,6 @@
       name = "Papirus-Dark";
       package = pkgs.papirus-icon-theme;
     };
-  };
-
-  # wofi is the launcher ($menu in hyprland.nix); style it to match the bar instead of
-  # letting it fall back to its stock white theme
-  programs.wofi = {
-    enable = true;
-    settings = {
-      width = 480;
-      height = 360;
-      location = "center";
-      prompt = "run: ";
-      filter-rate = 1;
-      insensitive = true;
-      allow-images = true;
-      term = "ghostty -e";
-    };
-    style = ''
-      window {
-        background-color: rgba(30, 30, 46, 0.95);
-        border: 2px solid #89b4fa;
-        border-radius: 14px;
-        font-family: "Maple Mono NF CN", "Noto Sans CJK SC", sans-serif;
-        font-size: 14px;
-        color: #cdd6f4;
-      }
-
-      #input {
-        margin: 10px;
-        padding: 6px 10px;
-        border: none;
-        border-radius: 10px;
-        background-color: #313244;
-        color: #cdd6f4;
-      }
-
-      #inner-box {
-        margin: 0 10px 10px 10px;
-      }
-
-      #entry {
-        padding: 6px 10px;
-        border-radius: 10px;
-      }
-
-      #entry:selected {
-        background-color: #89b4fa;
-        color: #1e1e2e;
-      }
-
-      #text:selected {
-        color: #1e1e2e;
-      }
-    '';
   };
 
   # Every programs.* lives in this one attribute set: statix flags a repeated top-level key,
@@ -326,103 +274,65 @@
       enable = true;
       enableFishIntegration = true;
     };
+  };
 
-    # anyrun: the Spotlight-like launcher (SUPER+D). nixpkgs' anyrun already ships the
-    # plugins as .so files in its own store path, so they are referenced directly instead of
-    # packaging them separately:
-    #   applications  .desktop entries
-    #   rink          calculator + unit conversion ("2+2", "10km in miles")
-    #   symbols       unicode picker
-    #   kidex         file search (indexes $HOME in the background - drop the line if the
-    #                 indexing ever gets in the way)
-    #   stdin         pipe anything in, e.g. `cliphist list | anyrun --plugins ...`
-    #   websearch     hands the query to $BROWSER (google-chrome)
-    anyrun = {
-      enable = true;
-      config = {
-        plugins = [
-          "${pkgs.anyrun}/lib/libapplications.so"
-          "${pkgs.anyrun}/lib/librink.so"
-          "${pkgs.anyrun}/lib/libsymbols.so"
-          "${pkgs.anyrun}/lib/libkidex.so"
-          "${pkgs.anyrun}/lib/libstdin.so"
-          "${pkgs.anyrun}/lib/libwebsearch.so"
-        ];
-        width.absolute = 720;
-        x.fraction = 0.5;
-        y.fraction = 0.22;
-        hideIcons = false;
-        maxEntries = 12;
-      };
+  # Noctalia: the desktop shell (bar, launcher, notifications, wallpaper, clipboard,
+  # session menu, lock screen). It replaced waybar/anyrun/mako/wofi/wlogout/hyprpaper.
+  # theme.builtin = "Catppuccin" keeps the palette identical to the terminal and GTK theme.
+  xdg.configFile."noctalia/config.toml".text = ''
+    [shell]
+    time_format = "{:%H:%M}"
+    date_format = "%a %d %b"
 
-      # Same visual language as the bar and the lock screen: rounded, translucent,
-      # Catppuccin Mocha, blue accent for the selected row.
-      extraCss = ''
-        window {
-          background: rgba(24, 24, 37, 0.96);
-          border: 2px solid #89b4fa;
-          border-radius: 14px;
-          padding: 6px;
-        }
+    [theme]
+    mode = "dark"
+    source = "builtin"
+    builtin = "Catppuccin"
 
-        #entry {
-          background: #313244;
-          color: #cdd6f4;
-          border-radius: 10px;
-          padding: 8px 12px;
-          margin: 4px 4px 8px 4px;
-          caret-color: #89b4fa;
-        }
+    [wallpaper]
+    enabled = true
+    fill_mode = "crop"
 
-        #list {
-          background: transparent;
-        }
+    [wallpaper.default]
+    path = "/etc/wallpaper"
 
-        #list > row {
-          border-radius: 10px;
-          padding: 4px 8px;
-        }
+    [notification]
+    enable_daemon = true
+    show_app_name = true
+    show_actions = true
 
-        #list > row:hover {
-          background: #313244;
-        }
+    [lockscreen]
+    fingerprint = false
 
-        #list > row:selected {
-          background: #89b4fa;
-          color: #1e1e2e;
-        }
+    [bar.main]
+    position = "top"
+    thickness = 34
+    radius = 12
+    margin_ends = 180
+    margin_edge = 8
+    padding = 12
+    widget_spacing = 6
+    capsule = true
+    start = [ "launcher", "wallpaper", "workspaces" ]
+    center = [ "clock" ]
+    end = [ "media", "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "control-center", "session" ]
+  '';
 
-        #list > row:selected label {
-          color: #1e1e2e;
-        }
-      '';
+  # Same wiring as nixpkgs' programs.noctalia module (not in 26.05 yet): a systemd user
+  # service bound to the Hyprland session target, so it starts after the compositor.
+  systemd.user.services.noctalia = {
+    Unit = {
+      Description = "Noctalia Wayland desktop shell";
+      Documentation = [ "https://docs.noctalia.dev/v5/" ];
+      PartOf = [ "hyprland-session.target" ];
+      After = [ "hyprland-session.target" ];
     };
+    Service = {
+      ExecStart = "${pkgs.noctalia}/bin/noctalia";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "hyprland-session.target" ];
   };
 
   # ---------- misc ----------
-  services = {
-    # mako notifications (used by Hyprland)
-    mako = {
-      enable = true;
-      settings = {
-        # `defaultTimeout` was renamed to this; the old name only warns now
-        default-timeout = 8000;
-        anchor = "top-right";
-        margin = "10";
-        width = "360";
-        padding = "12";
-        # Catppuccin Mocha, same pill radius as the waybar modules
-        background-color = "#1e1e2eF2";
-        text-color = "#cdd6f4";
-        border-color = "#89b4fa";
-        border-size = "2";
-        border-radius = "12";
-        font = "Maple Mono NF CN 11";
-        progress-color = "over #89b4fa";
-      };
-    };
-
-    # Clipboard history
-    cliphist.enable = true;
-  };
 }

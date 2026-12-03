@@ -295,15 +295,15 @@ deliberate rather than default are:
 
 | What | Where | Notes |
 |---|---|---|
-| Waybar | `home/l1ang70/waybar.nix` | the bar itself is transparent and **each module draws its own rounded pill**; colours per module (cpu yellow, memory mauve, temperature peach, ...) |
-| Wallpaper | `home/l1ang70/hypr/hyprpaper.nix` | a pinned Catppuccin wave (`fetchurl`, fixed commit + hash). Dropping `assets/wallpaper.jpg` overrides it without touching Nix |
+| Desktop shell | Noctalia (`~/.config/noctalia/config.toml`, systemd user service) | bar + launcher + notifications + wallpaper + clipboard + session menu + lock screen in one process; palette `builtin = "Catppuccin"`; replaces waybar/anyrun/mako/wofi/wlogout/hyprpaper/hyprlock |
+| Wallpaper | `modules/desktop/wallpaper.nix` + Noctalia | pinned image at `/etc/wallpaper` (shared with the greeter); dropping `assets/wallpaper.jpg` overrides it without touching Nix |
 | GTK theme / icons / cursor | `home/l1ang70/default.nix` | `catppuccin-gtk` (overridden from the default frappe/blue to **mocha**/blue), Papirus-Dark icons, Bibata cursors |
-| Launcher | `programs.wofi` | styled with the same palette and radius as the bar; `$menu` in `hyprland.nix` starts it |
-| Notifications | `services.mako` | rounded 12px, Catppuccin colours, blue border |
+| Launcher | Noctalia panel (`noctalia msg panel-toggle launcher`) | `SUPER+D`; also `SUPER+C` for the clipboard panel |
+| Notifications | Noctalia's daemon (`[notification] enable_daemon`) | mako and its config are gone |
 | Window look | `hypr/hyprland.nix` | `gaps_out 16`, `border_size 3`, gradient border, `blur size 10 passes 3` |
 | Wallpaper (single source) | `modules/desktop/wallpaper.nix` | pinned image exposed at `/etc/wallpaper`, so the greeter (running as `greeter`) can use it too |
 | Login screen | `modules/desktop/greeter.nix` | ReGreet on cage: same wallpaper, Catppuccin theme, Maple Mono, Bibata cursor; `cageArgs = [ "-s" ]` keeps Ctrl+Alt+F* working |
-| Lock screen | `hypr/hyprlock.nix` (+ `programs.hyprlock` for the PAM service) | blurred wallpaper, clock, rounded blue-outlined password field - deliberately the same visual language as the greeter |
+| Lock screen | Noctalia (`noctalia msg session lock`, also hypridle's `lock_cmd`) | hyprlock is still installed as a fallback, with its PAM service |
 
 Ghostty keeps its own Catppuccin Mocha theme (`programs.ghostty`), so terminal, bar,
 launcher and window borders all use the same palette. To change the accent colour, the

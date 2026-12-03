@@ -19,6 +19,9 @@
 
   # Lock screen auth: this module only sets security.pam.services.hyprlock; the look lives in
   # home/l1ang70/hypr/hyprlock.nix. Without the PAM service hyprlock cannot verify anything.
+  # Noctalia plays freedesktop sound-theme sounds for its OSDs
+  xdg.sounds.enable = true;
+
   programs.hyprlock.enable = true;
 
   # Wayland essentials (polkit/keyring) sit in the same attribute set as the services below.

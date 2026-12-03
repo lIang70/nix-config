@@ -35,9 +35,8 @@
     settings = {
       "$mod" = "SUPER";
       "$terminal" = "ghostty";
-      # anyrun is the Spotlight-like launcher (see programs.anyrun in home/default.nix);
-      # wofi stays installed for the cliphist --dmenu pipe below
-      "$menu" = "anyrun";
+      # Noctalia's launcher panel (was anyrun); the shell itself is a systemd user service
+      "$menu" = "noctalia msg panel-toggle launcher";
 
       monitor = [ ",preferred,auto,1" ];
 
@@ -46,8 +45,9 @@
       # services.cliphist) are already started by systemd when the session comes up;
       # listing them here as well gives a second bar on top of the first one.
       # hyprpaper likewise comes from services.hyprpaper.
+      # Noctalia is started by systemd (systemd.user.services.noctalia); mako is gone
+      # because noctalia runs the notification daemon.
       exec-once = [
-        "mako"
         "fcitx5 -d"
         "nm-applet --indicator"
       ];
@@ -159,10 +159,11 @@
         # basics
         "$mod, RETURN, exec, $terminal"
         "$mod, Q, killactive,"
-        "$mod SHIFT, E, exit,"
+        "$mod SHIFT, Q, exit,"
         "$mod, D, exec, $menu"
-        # yazi in the terminal; SUPER+SHIFT+E below stays "exit Hyprland"
+        # file managers: yazi in the terminal, luciole (GUI, native Wayland) in a window
         "$mod, E, exec, $terminal -e yazi"
+        "$mod SHIFT, E, exec, luciole"
         "$mod, V, togglefloating,"
         "$mod, P, pseudo,"
         "$mod, J, layoutmsg, togglesplit"
@@ -203,9 +204,9 @@
         # screenshot / lock screen / clipboard
         "$mod, S, exec, grim -g \"$(slurp)\" - | satty --filename -"
         "$mod, A, exec, grim -g \"$(slurp)\" - | wl-copy"
-        "$mod, ESCAPE, exec, hyprlock"
-        "$mod SHIFT, ESCAPE, exec, wlogout"
-        "$mod, C, exec, cliphist list | wofi --dmenu | cliphist decode | wl-copy"
+        "$mod, ESCAPE, exec, noctalia msg session lock"
+        "$mod SHIFT, ESCAPE, exec, noctalia msg panel-toggle session-menu"
+        "$mod, C, exec, noctalia msg panel-toggle clipboard"
         # input method toggle
         "$mod, SPACE, exec, fcitx5-remote -t"
       ];

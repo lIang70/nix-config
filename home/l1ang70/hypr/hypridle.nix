@@ -3,7 +3,7 @@ _: {
     enable = true;
     settings = {
       general = {
-        lock_cmd = "pidof hyprlock || hyprlock";
+        lock_cmd = "noctalia msg session lock";
         before_sleep_cmd = "loginctl lock-session";
         after_sleep_cmd = "hyprctl dispatch dpms on";
       };
@@ -11,7 +11,7 @@ _: {
       listener = [
         {
           timeout = 300;
-          on-timeout = "hyprlock";
+          on-timeout = "noctalia msg session lock";
         }
         {
           timeout = 600;

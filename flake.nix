@@ -24,6 +24,11 @@
       url = "github:lIang70/neovim-config";
       flake = false;
     };
+
+    # Luciole, the native Wayland file manager from the Noctalia project. Upstream ships
+    # and maintains its own nix package (targeting nixpkgs-unstable), so it is consumed as a
+    # flake input instead of being repackaged here.
+    luciole.url = "github:noctalia-dev/luciole";
   };
 
   outputs =
@@ -218,8 +223,8 @@
           assert "match:class ^(com[.]mitchellh[.]ghostty)$, opacity 1.0 0.85" in hypr, hypr
 
           # Nothing that already has a systemd user unit may also be started from
-          # exec-once: that is what put a second waybar on screen. Derived from the
-          # units home-manager actually deployed, so it keeps working as units are added.
+          # exec-once (the classic "two bars" mistake). Derived from the units
+          # home-manager actually deployed, so it keeps working as units are added.
           units = [
               u.rsplit("/", 1)[-1].removesuffix(".service")
               for u in machine.succeed("ls /home/l1ang70/.config/systemd/user/*.service").split()
@@ -305,13 +310,18 @@
           assert "librink.so" in anyrun_conf, anyrun_conf
           machine.succeed("test -f /home/l1ang70/.config/anyrun/style.css")
 
-          # waybar's IME indicator is the VM-friendly way to toggle fcitx5: the module must
-          # be there and its script must emit the JSON waybar expects
-          waybar_conf = json.loads(machine.succeed("cat /home/l1ang70/.config/waybar/config"))
-          ime = waybar_conf[0]["custom/ime"]
-          machine.succeed(f"test -x {ime['exec']}")
-          ime_out = machine.succeed(ime["exec"]).strip()
-          assert ime_out.startswith("{") and '"text"' in ime_out, ime_out
+          # Noctalia replaced waybar + anyrun + hyprpaper: its config must be in place and
+          # the palette must stay Catppuccin, otherwise the desktop silently falls back to
+          # the default theme.
+          noctalia_conf = machine.succeed("cat /home/l1ang70/.config/noctalia/config.toml")
+          assert 'builtin = "Catppuccin"' in noctalia_conf, noctalia_conf
+          assert 'path = "/etc/wallpaper"' in noctalia_conf, noctalia_conf
+          machine.succeed("su - l1ang70 -c 'command -v noctalia'")
+          machine.succeed("su - l1ang70 -c 'command -v luciole'")
+          # the shell is a systemd user service bound to the Hyprland session target
+          machine.succeed(
+              "test -f /home/l1ang70/.config/systemd/user/noctalia.service"
+          )
 
           # the proxy module's hardened service comes up
           machine.wait_for_unit("clash-verge.service")
