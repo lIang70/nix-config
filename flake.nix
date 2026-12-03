@@ -25,10 +25,6 @@
       flake = false;
     };
 
-    # Second nixpkgs, used only where 26.05 is too old: WeChat refuses to log in on
-    # 4.1.1.4 ("version too low") while unstable ships the current 4.1.13.29.
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-
     # Luciole, the native Wayland file manager from the Noctalia project. Upstream ships
     # and maintains its own nix package (targeting nixpkgs-unstable), so it is consumed as a
     # flake input instead of being repackaged here.
@@ -309,8 +305,6 @@
           assert 'path = "/etc/wallpaper"' in noctalia_conf, noctalia_conf
           machine.succeed("su - l1ang70 -c 'command -v noctalia'")
           machine.succeed("su - l1ang70 -c 'command -v luciole'")
-          # WeChat ships as an unfree AppImage wrapper; only check that it is on PATH
-          machine.succeed("su - l1ang70 -c 'command -v wechat'")
           # the shell is a systemd user service bound to the Hyprland session target
           machine.succeed(
               "test -f /home/l1ang70/.config/systemd/user/noctalia.service"

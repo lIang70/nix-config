@@ -5,14 +5,6 @@
   ...
 }:
 let
-  # WeChat is the one package taken from nixpkgs-unstable: nixos-26.05 pins 4.1.1.4, and
-  # upstream refuses that version with "version too low" at login. Unstable carries
-  # 4.1.13.29 (the current upstream release) for both x86_64 and aarch64.
-  unstablePkgs = import inputs.nixpkgs-unstable {
-    system = pkgs.stdenv.hostPlatform.system;
-    config.allowUnfree = true;
-  };
-
   # Luciole comes from its own flake (upstream maintains the nix package). On aarch64 its
   # source trips two false positives in GCC's constexpr handling of std::vector
   # ("may be used uninitialized" / "is not a constant expression"), so build it with GCC 15
@@ -58,10 +50,6 @@ in
       noctalia
       # native Wayland file manager (GUI), same project family as noctalia
       luciole
-      # WeChat: official-AppImage wrapper from nixpkgs-unstable (see unstablePkgs above).
-      # X11 app, so it runs through XWayland; input method support depends on the
-      # GTK/QT_IM_MODULE vars set in modules/desktop/hyprland.nix.
-      unstablePkgs.wechat
       # browser: Google Chrome (unfree, allowed in modules/core/nix.nix). Wayland comes from
       # NIXOS_OZONE_WL=1 plus the ELECTRON_OZONE_PLATFORM_HINT set in modules/desktop/hyprland.nix.
       google-chrome
