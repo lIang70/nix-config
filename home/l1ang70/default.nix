@@ -50,6 +50,10 @@ in
       noctalia
       # native Wayland file manager (GUI), same project family as noctalia
       luciole
+      # WeChat: nixpkgs' official-AppImage wrapper (unfree). X11 app, so it runs through
+      # XWayland; input method support depends on the GTK/QT_IM_MODULE vars set in
+      # modules/desktop/hyprland.nix.
+      wechat
       # browser: Google Chrome (unfree, allowed in modules/core/nix.nix). Wayland comes from
       # NIXOS_OZONE_WL=1 plus the ELECTRON_OZONE_PLATFORM_HINT set in modules/desktop/hyprland.nix.
       google-chrome

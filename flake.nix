@@ -305,6 +305,8 @@
           assert 'path = "/etc/wallpaper"' in noctalia_conf, noctalia_conf
           machine.succeed("su - l1ang70 -c 'command -v noctalia'")
           machine.succeed("su - l1ang70 -c 'command -v luciole'")
+          # WeChat ships as an unfree AppImage wrapper; only check that it is on PATH
+          machine.succeed("su - l1ang70 -c 'command -v wechat'")
           # the shell is a systemd user service bound to the Hyprland session target
           machine.succeed(
               "test -f /home/l1ang70/.config/systemd/user/noctalia.service"
