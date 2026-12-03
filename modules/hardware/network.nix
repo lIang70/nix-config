@@ -8,6 +8,15 @@
 {
   networking.networkmanager.enable = true;
 
+  # The DHCP-provided DNS (the router) intermittently stops answering, and glibc
+  # then waits 5-10s per lookup before falling back. That shows up as random
+  # stalls in Noctalia/git/curl. Put public resolvers first; the DHCP ones stay
+  # after them as a fallback.
+  networking.networkmanager.insertNameservers = [
+    "119.29.29.29"
+    "223.5.5.5"
+  ];
+
   # WiFi and Bluetooth both need firmware from linux-firmware, which nixpkgs leaves out by
   # default (hardware.enableAllFirmware defaults to false). nixpkgs.config.allowUnfree does
   # NOT cover this: that only unlocks unfree packages, not blobs shipped in hardware.firmware.
