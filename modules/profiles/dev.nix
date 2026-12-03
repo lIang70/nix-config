@@ -15,9 +15,17 @@
       gcc
       gnumake
       cmake
+      meson # the other common build system (meson + ninja)
+      ninja
       pkg-config
       autoconf # still needed to generate configure scripts for older C projects
       lld # noticeably faster than GNU ld for Rust/C++ links
+      # clangd (LSP), clang-format, clang-tidy and friends; gcc stays the default compiler.
+      # Pair it with `bear` to generate compile_commands.json for clangd.
+      clang-tools
+      bear
+      gdb
+      shellcheck # keeps shell scripts honest, including the ones in this repo
       # Rust: stable toolchain as shipped by nixpkgs. Need a pinned version or nightly?
       # Use fenix / rust-overlay inside a devshell instead of changing this list.
       rustc

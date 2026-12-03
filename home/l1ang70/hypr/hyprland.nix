@@ -140,6 +140,8 @@
       # CI) is what keeps this honest.
       windowrule = [
         "match:class ^(pavucontrol)$, float on"
+        "match:title ^(btop)$, float on"
+        "match:title ^(btop)$, size 1000 640"
         "match:class ^(nm-connection-editor)$, float on"
         "match:class ^(blueman-manager)$, float on"
         "match:title ^(Picture-in-Picture)$, float on"
@@ -164,6 +166,9 @@
         # file managers: yazi in the terminal, luciole (GUI, native Wayland) in a window
         "$mod, E, exec, $terminal -e yazi"
         "$mod SHIFT, E, exec, luciole"
+        # resource monitor: btop is the only one installed (htop is gone); floating window,
+        # see the windowrule below
+        "$mod, B, exec, $terminal --title=btop -e btop"
         "$mod, V, togglefloating,"
         "$mod, P, pseudo,"
         "$mod, J, layoutmsg, togglesplit"
