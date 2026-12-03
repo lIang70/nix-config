@@ -38,6 +38,14 @@
       url = "github:earendil-works/pi/stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Noctalia desktop shell. nixos-26.05 pins 5.0.1 while upstream is on 5.6.0; upstream
+    # maintains its own Nix package, so pin the release tag and build it against this
+    # repo's nixpkgs. Bump the tag when upgrading.
+    noctalia = {
+      url = "github:noctalia-dev/noctalia/v5.6.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

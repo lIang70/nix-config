@@ -21,6 +21,9 @@ let
       })
     else
       base;
+
+  # nixos-26.05 pins Noctalia 5.0.1; take 5.6.0 from the upstream flake instead.
+  noctalia = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   imports = [
@@ -368,7 +371,7 @@ in
       After = [ "hyprland-session.target" ];
     };
     Service = {
-      ExecStart = "${pkgs.noctalia}/bin/noctalia";
+      ExecStart = "${noctalia}/bin/noctalia";
       Restart = "on-failure";
     };
     Install.WantedBy = [ "hyprland-session.target" ];
