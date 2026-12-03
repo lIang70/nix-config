@@ -286,7 +286,6 @@
           # remains installed as a fallback - which is what still needs its own PAM service
           # (its hyprlock.conf is gone: noctalia draws the lock screen now).
           machine.succeed("test -f /etc/pam.d/hyprlock")
-          machine.succeed("noctalia msg panel-toggle --help || true")
 
           # ReGreet can only start a session it can see: the desktop file has to be in
           # /run/current-system/sw/share, and greetd's unit has to carry that dir in
@@ -297,15 +296,6 @@
           machine.wait_for_unit("greetd.service")
           unit = machine.succeed("systemctl cat greetd.service")
           assert "XDG_DATA_DIRS=/run/current-system/sw/share" in unit, unit
-
-          # the launcher: config.ron has to point at plugin files that really exist
-          anyrun_conf = machine.succeed("cat /home/l1ang70/.config/anyrun/config.ron")
-          for plugin in anyrun_conf.split('"'):
-              if plugin.endswith(".so"):
-                  machine.succeed(f"test -f {plugin}")
-          assert "libapplications.so" in anyrun_conf, anyrun_conf
-          assert "librink.so" in anyrun_conf, anyrun_conf
-          machine.succeed("test -f /home/l1ang70/.config/anyrun/style.css")
 
           # Noctalia replaced waybar + anyrun + hyprpaper: its config must be in place and
           # the palette must stay Catppuccin, otherwise the desktop silently falls back to
