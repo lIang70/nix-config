@@ -25,8 +25,11 @@ let
   # nixos-26.05 pins Noctalia 5.0.1; take 5.6.0 from the upstream flake instead.
   noctalia = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-  # nixos-26.05 has no cc-switch at all; unstable currently ships the GUI 3.16.5.
-  ccSwitch = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.cc-switch;
+  # cc-switch 4.0.47 from the local source package. The 26.05 pnpm_10 is marked
+  # insecure, so take the fixed pnpm 10 from nixpkgs-unstable for the build only.
+  ccSwitch = pkgs.callPackage ../../pkgs/cc-switch {
+    pnpm_10 = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.pnpm_10;
+  };
 in
 {
   imports = [

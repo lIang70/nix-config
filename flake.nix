@@ -5,9 +5,8 @@
     # Switch this line to github:NixOS/nixpkgs/nixos-unstable to track unstable
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
-    # Only for packages that 26.05 does not carry yet (currently cc-switch 3.16.5).
-    # Deliberately not following `nixpkgs`: following would evaluate it against 26.05,
-    # where the attribute does not exist.
+    # Only used as a build tool: 26.05's pnpm_10 is marked insecure, unstable's is not.
+    # Deliberately not following `nixpkgs`, otherwise this would be the same broken pnpm.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # Generic hardware modules per machine/platform (CPU power management, GPUs, ...)
