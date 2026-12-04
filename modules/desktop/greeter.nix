@@ -27,8 +27,8 @@ in
   services.displayManager.regreet = {
     enable = true;
 
-    # -s keeps VT switching enabled, i.e. Ctrl+Alt+F2 still gets you a getty. On a VM where
-    # the compositor might fail to start (no usable DRM device), that is the way back in.
+    # -s keeps VT switching enabled, i.e. Ctrl+Alt+F2 still gets you a getty. That is the
+    # way back in when the compositor refuses to start (no usable DRM device).
     cageArgs = [ "-s" ];
 
     settings = {

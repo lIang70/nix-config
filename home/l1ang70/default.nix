@@ -5,22 +5,9 @@
   ...
 }:
 let
-  # Luciole comes from its own flake (upstream maintains the nix package). On aarch64 its
-  # source trips two false positives in GCC's constexpr handling of std::vector
-  # ("may be used uninitialized" / "is not a constant expression"), so build it with GCC 15
-  # from luciole's own nixpkgs and demote that one warning back to a warning.
-  luciole =
-    let
-      system = pkgs.stdenv.hostPlatform.system;
-      base = inputs.luciole.packages.${system}.default;
-      theirPkgs = inputs.luciole.inputs.nixpkgs.legacyPackages.${system};
-    in
-    if pkgs.stdenv.hostPlatform.isAarch64 then
-      (base.override { stdenv = theirPkgs.gcc15Stdenv; }).overrideAttrs (_: {
-        NIX_CFLAGS_COMPILE = "-Wno-error=maybe-uninitialized -Wno-error=uninitialized";
-      })
-    else
-      base;
+  # Luciole comes from its own flake (upstream maintains the nix package), so it is
+  # consumed as a flake input instead of being repackaged here.
+  luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   # cc-switch 4.0.47 from the local source package; 26.11 still ships 3.16.5.
   ccSwitch = pkgs.callPackage ../../pkgs/cc-switch { };

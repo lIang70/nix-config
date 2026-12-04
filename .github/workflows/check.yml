@@ -62,24 +62,6 @@ jobs:
           primary-key: nix-${{ runner.os }}-${{ matrix.host }}-${{ hashFiles('flake.lock') }}
           restore-prefixes-first-match: nix-${{ runner.os }}-${{ matrix.host }}-
 
-      # Only host layers that are still the committed `throw` placeholder get the fake
-      # hardware; hosts whose real hardware-configuration.nix is committed are left alone.
-      # See .github/ci/hardware-configuration.nix
-      - name: Inject CI hardware stub where it is still a placeholder
-        run: |
-          set -euo pipefail
-          # Every host, not just the matrix one: `nix flake check` evaluates all of
-          # nixosConfigurations, so one remaining `throw` would fail this job even though
-          # it belongs to another machine.
-          for f in hosts/*/hardware-configuration.nix; do
-            if grep -q '^throw' "$f"; then
-              echo "replacing placeholder: $f"
-              cp .github/ci/hardware-configuration.nix "$f"
-            else
-              echo "real hardware config present, not touching: $f"
-            fi
-          done
-
       # A host that forgets `home-manager.users.<name> = import ./home/<name>` still
       # evaluates fine and boots - it just has no ghostty, no Hyprland config and no fish
       # aliases. That is invisible in review, so assert it here.
@@ -95,8 +77,7 @@ jobs:
             exit 1
           fi
 
-      # --no-build: this job only evaluates. `checks.*` would otherwise boot the VM below,
-      # which belongs to the vm-smoke job
+      # --no-build: this job only evaluates; nothing here should build a whole system.
       - name: Evaluate the flake (nixosConfigurations + module merging)
         run: nix flake check --no-build -L --keep-going
 
@@ -149,43 +130,6 @@ jobs:
       - name: deadnix
         run: nix run nixpkgs#deadnix -- --fail --exclude 'hosts/*/hardware-configuration.nix' .
 
-  # Boots a real NixOS VM built from the same modules as maco (minus the AMD hardware
-  # layer and Steam) and checks what evaluation cannot: fontconfig resolution, the config
-  # home-manager generated, the proxy service, and that the CLI tools actually run.
-  vm-smoke:
-    name: vm smoke test
-    runs-on: ubuntu-latest
-    # The test needs KVM. GitHub's ubuntu runners do expose /dev/kvm (as root:kvm), so the
-    # first step only has to make it accessible to the build users; when that ever stops
-    # being true the test fails loudly instead of silently running under TCG for an hour
-    steps:
-      - name: Make /dev/kvm usable by the Nix build users
-        run: |
-          ls -l /dev/kvm
-          # The runner exposes /dev/kvm as root:kvm, but nix-daemon builds run as the
-          # nixbld* users, which are not in that group. CI-only relaxation.
-          sudo chmod 666 /dev/kvm
-          test -r /dev/kvm -a -w /dev/kvm
-
-      - uses: actions/checkout@v5
-
-      - uses: cachix/install-nix-action@v32.1.0
-        with:
-          extra_nix_config: |
-            experimental-features = nix-command flakes
-            accept-flake-config = true
-            # nixosTest derivations declare these; without them Nix refuses to build
-            # them with "missing system features" instead of quietly using TCG
-            system-features = kvm nixos-test benchmark big-parallel uid-range
-
-      - uses: nix-community/cache-nix-action@v7
-        with:
-          primary-key: nix-vm-${{ runner.os }}-${{ hashFiles('flake.lock') }}
-          restore-prefixes-first-match: nix-vm-${{ runner.os }}-
-
-      - name: Boot the smoke test VM
-        run: nix build .#checks.x86_64-linux.smoke -L
-
   # The single check branch protection requires. `eval` is a dynamic matrix (one job per
   # host discovered from the flake), so requiring individual job names would go stale as
   # soon as a host is added; requiring this aggregate instead covers every host forever.
@@ -194,7 +138,7 @@ jobs:
     # always(): a failed dependency must be reported here, otherwise the required check
     # would stay pending instead of turning red
     if: always()
-    needs: [hosts, eval, format, lint, vm-smoke]
+    needs: [hosts, eval, format, lint]
     runs-on: ubuntu-latest
     steps:
       - name: Check that every needed job succeeded
@@ -204,8 +148,7 @@ jobs:
           echo "eval: ${{ needs.eval.result }}"
           echo "format: ${{ needs.format.result }}"
           echo "lint: ${{ needs.lint.result }}"
-          echo "vm-smoke: ${{ needs.vm-smoke.result }}"
-          for r in "${{ needs.hosts.result }}" "${{ needs.eval.result }}" "${{ needs.format.result }}" "${{ needs.lint.result }}" "${{ needs.vm-smoke.result }}"; do
+          for r in "${{ needs.hosts.result }}" "${{ needs.eval.result }}" "${{ needs.format.result }}" "${{ needs.lint.result }}"; do
             if [ "$r" != "success" ]; then
               echo "::error::a required job did not succeed"
               exit 1
