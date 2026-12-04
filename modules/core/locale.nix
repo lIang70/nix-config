@@ -46,4 +46,8 @@
       fcitx5.waylandFrontend = true;
     };
   };
+
+  # Candidate window theme. Under fcitx5, Rime's candidates are rendered by fcitx5's
+  # Classic UI, so the fcitx5 theme (not a Rime schema) controls the look.
+  environment.systemPackages = [ pkgs.catppuccin-fcitx5 ];
 }
