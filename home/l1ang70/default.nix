@@ -90,14 +90,6 @@ in
       # GUI provider switcher (replaces the old CLI). It owns ~/.cc-switch and
       # creates a fresh SQLite database on first launch.
       ccSwitch
-      # rustup: toolchain multiplexer (nightly, pinned MSRV, cross targets). Deliberately in
-      # the user profile and not in modules/profiles/dev.nix: its proxies are named rustc /
-      # cargo / rustfmt / clippy-driver / rust-analyzer, and /etc/profiles/per-user/<user>/bin
-      # comes before /run/current-system/sw/bin in PATH, so here it shadows the nixpkgs
-      # toolchain for this user instead of colliding with it inside one buildEnv.
-      # RUSTUP_HOME=~/Devops/rust/rustup and CARGO_HOME=~/Devops/rust/cargo come from the
-      # fish config, so after the first rebuild run `rustup default stable` once.
-      rustup
       # shell
       fish
     ];

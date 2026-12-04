@@ -27,8 +27,13 @@
       bear
       gdb
       shellcheck # keeps shell scripts honest, including the ones in this repo
-      # Rust: stable toolchain as shipped by nixpkgs. Need a pinned version or nightly?
-      # Use fenix / rust-overlay inside a devshell instead of changing this list.
+      # Rust: the complete nixpkgs toolchain, no rustup. rustc ships rustdoc and the
+      # rust-gdb/rust-lldb helpers, rustfmt ships cargo-fmt, clippy ships clippy-driver and
+      # cargo-clippy, so `cargo build/fmt/clippy` and both LSP and rustdoc work out of the
+      # box. rustup is deliberately absent: its proxies (rustc, cargo, rustfmt, clippy-driver,
+      # rust-analyzer, ...) would shadow these in PATH and need a network install before they
+      # run at all. For a nightly or a pinned version use a devshell (`nix shell nixpkgs#rustup`
+      # works for a one-off) or fenix / rust-overlay, never this list.
       rustc
       cargo
       rust-analyzer
