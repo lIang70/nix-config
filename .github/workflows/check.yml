@@ -119,8 +119,11 @@ jobs:
           primary-key: nix-format-${{ runner.os }}-${{ hashFiles('flake.lock') }}
           restore-prefixes-first-match: nix-format-${{ runner.os }}-
 
+      # hosts/*/hardware-configuration.nix is emitted by nixos-generate-config and is
+      # overwritten wholesale when the hardware changes, so it is excluded from the style
+      # gate: formatting it would only be undone by the next regeneration.
       - name: nixfmt --check
-        run: nix fmt -- --check $(git ls-files '*.nix')
+        run: nix fmt -- --check $(git ls-files '*.nix' ':(exclude)hosts/*/hardware-configuration.nix')
 
   lint:
     name: lint (statix / deadnix)
@@ -138,11 +141,13 @@ jobs:
           primary-key: nix-lint-${{ runner.os }}-${{ hashFiles('flake.lock') }}
           restore-prefixes-first-match: nix-lint-${{ runner.os }}-
 
+      # Same exception as the format job: the generated hardware table is not hand-written
+      # code, so statix's repeated-key rule and deadnix's unused `pkgs` do not apply.
       - name: statix check
-        run: nix run nixpkgs#statix -- check .
+        run: nix run nixpkgs#statix -- check . --ignore 'hosts/*/hardware-configuration.nix'
 
       - name: deadnix
-        run: nix run nixpkgs#deadnix -- --fail .
+        run: nix run nixpkgs#deadnix -- --fail --exclude 'hosts/*/hardware-configuration.nix' .
 
   # Boots a real NixOS VM built from the same modules as maco (minus the AMD hardware
   # layer and Steam) and checks what evaluation cannot: fontconfig resolution, the config
