@@ -142,17 +142,13 @@ in
     # symlinked wholesale.
     #
     # Schema-specific patch. `default.custom.yaml` cannot change rime_ice's switches;
-    # `rime_ice.custom.yaml` does. reset: 1 makes English punctuation the default on
-    # every deploy, so it survives a reboot. ascii_punct is deliberately omitted from
-    # switcher/save_options below: a state saved from the schema menu would otherwise
-    # override the reset. Remove both the reset and that omission if you want a manual
-    # Chinese selection to survive a restart instead.
+    # `rime_ice.custom.yaml` does. Do NOT set `reset` for ascii_punct: a reset would
+    # force one state on every deploy and prevent the other state from surviving.
+    # `save_options` is what Rime uses to restore a state selected from the schema menu.
     dataFile."fcitx5/rime/rime_ice.custom.yaml".text = ''
       patch:
-        switches/@1/reset: 1
-        # Do not let a previously saved ascii_punct state override the reset above;
-        # the other switches keep their normal save behaviour.
         switcher/save_options:
+          - ascii_punct
           - traditionalization
           - emoji
           - full_shape
