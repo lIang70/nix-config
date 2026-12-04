@@ -276,11 +276,13 @@ in
         font-family = "Maple Mono NF CN";
         font-size = 10;
         theme = "Catppuccin Mocha";
-        # Pane splits. Ctrl+D shadows the shell's EOF shortcut, so pressing it in a
-        # terminal will split instead of closing stdin.
+        # Pane splits. Kept off ctrl+d, which the shell itself uses (EOF in bash/zsh,
+        # delete-char in fish). Ghostty's built-in ctrl+shift+o / ctrl+shift+e stay active
+        # too: `keybind` appends, it does not replace; `clearDefaultKeybinds` would drop
+        # every default.
         keybind = [
-          "ctrl+d=new_split:right"
-          "ctrl+shift+d=new_split:down"
+          "ctrl+alt+d=new_split:right"
+          "ctrl+alt+shift+d=new_split:down"
         ];
         # Pure translucency, no blur: no compositor effect, so it costs almost nothing
         background-opacity = "0.92";
