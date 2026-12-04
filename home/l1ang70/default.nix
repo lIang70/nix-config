@@ -185,7 +185,7 @@ in
     enable = true;
     font = {
       name = "Maple Mono NF CN";
-      size = 12;
+      size = 11;
     };
     theme = {
       name = "catppuccin-mocha-blue-standard";

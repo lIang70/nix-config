@@ -68,7 +68,7 @@ in
     font = {
       name = "Maple Mono NF CN";
       package = pkgs.maple-mono.NF-CN;
-      size = 12;
+      size = 11;
     };
 
     # Round the panel and the entry so the greeter echoes the Noctalia bar pills and the
