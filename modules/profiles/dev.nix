@@ -59,9 +59,20 @@
       lua5_4.pkgs.luarocks
       lua-language-server
       stylua # matches the stylua.toml in the neovim-config repo
+      # Python: uv owns environments and packages; this adds the editor/CI layer.
       python3
       uv
+      # ruff does format + lint in one binary, replacing black + isort + flake8.
+      ruff
+      # pyright: LSP for nvim plus a CLI type checker. mypy is the alternative;
+      # install one, not both (pyright is also what LazyVim expects).
+      pyright
+      # Go: the go command already ships gofmt/vet/doc/test/mod; what it lacks is
+      # the editor and debug layer.
       go
+      gopls # LSP; the nvim config already has a gopls setup block waiting for it
+      delve # dlv debugger, the Go counterpart of gdb/lldb
+      golangci-lint # meta-linter: staticcheck/govet/errcheck/... behind one config
       # utilities
       # jq and neovim come from modules/core/nix.nix (they must exist even without my.dev)
       yq
