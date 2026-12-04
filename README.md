@@ -255,36 +255,7 @@ home-manager surface before the next rebuild does.
 
 ---
 
-## 9. WeChat
-
-WeChat is **not installed by this flake**. The reasons, so nobody re-adds it blindly:
-
-| source | version | verdict |
-|---|---|---|
-| `nixos-26.11` / `nixpkgs-unstable` → `pkgs.wechat` | 4.1.13.29 | its fixed-output hash for the Tencent `.deb` no longer matches the archive.org snapshot (hash mismatch, CI reproduced it) |
-
-The working route is Flatpak — Flathub tracks the upstream release, so there is no hash to
-maintain. It needs three overrides, otherwise file sending and Chinese input break:
-
-```bash
-flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-flatpak install flathub com.tencent.WeChat
-
-# the sandbox ships no home access and no fcitx5 talk-name
-flatpak override --user \
-  --filesystem=home \
-  --talk-name=org.fcitx.Fcitx5 \
-  --env=GTK_IM_MODULE=fcitx \
-  --env=QT_IM_MODULE=fcitx \
-  com.tencent.WeChat
-```
-
-Caveats: the flatpak carries its own fontconfig + Noto CJK (so text renders correctly but
-does not use Maple Mono), and it runs as an X11 app through XWayland.
-
----
-
-## 10. Trying the desktop in a VM
+## 9. Trying the desktop in a VM
 
 `nixosConfigurations.vm` is the same desktop (core + desktop + dev profile, plus the user
 layer) built for **aarch64**, so an Apple Silicon host virtualises it at native speed.
@@ -322,7 +293,7 @@ Notes:
 
 ---
 
-## 11. Look & feel
+## 10. Look & feel
 
 The desktop is themed around Catppuccin Mocha, and the pieces that make it look
 deliberate rather than default are:
