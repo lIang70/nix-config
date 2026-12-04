@@ -34,6 +34,9 @@
       rust-analyzer
       rustfmt
       clippy
+      # cargo-deny: license / advisory / duplicate-dependency checks (`cargo deny check`).
+      # Built from the same nixpkgs as the toolchain above, so there is no second Rust.
+      cargo-deny
       openssl # headers for the many `*-sys` crates that link OpenSSL
       # scripting / services
       nodejs_22
