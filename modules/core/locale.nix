@@ -49,7 +49,13 @@
 
   # Candidate window theme. Under fcitx5, Rime's candidates are rendered by fcitx5's
   # Classic UI, so the fcitx5 theme (not a Rime schema) controls the look.
-  environment.systemPackages = [ pkgs.catppuccin-fcitx5 ];
+  # Catppuccin is the default; Material/Nord are installed so they can be previewed
+  # from fcitx5-configtool without another rebuild.
+  environment.systemPackages = [
+    pkgs.catppuccin-fcitx5
+    pkgs.fcitx5-material-color
+    pkgs.fcitx5-nord
+  ];
 
   # NixOS's default pathsToLink omits /share/fcitx5, so theme packages are installed
   # into the closure but never become visible to fcitx5 under /run/current-system.
