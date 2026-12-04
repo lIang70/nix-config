@@ -3,11 +3,7 @@
 
   inputs = {
     # Switch this line to github:NixOS/nixpkgs/nixos-unstable to track unstable
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-
-    # Only used as a build tool: 26.05's pnpm_10 is marked insecure, unstable's is not.
-    # Deliberately not following `nixpkgs`, otherwise this would be the same broken pnpm.
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Generic hardware modules per machine/platform (CPU power management, GPUs, ...)
     nixos-hardware = {
@@ -16,7 +12,7 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       # follows is mandatory here, otherwise there are two nixpkgs and HM drifts away
       # from the system version
       inputs.nixpkgs.follows = "nixpkgs";
@@ -34,20 +30,11 @@
     # flake input instead of being repackaged here.
     luciole.url = "github:noctalia-dev/luciole";
 
-    # Pi coding agent. nixpkgs (even nixos-unstable) lags upstream releases: 26.05 ships
-    # 0.75.4 while upstream is already on 1.x. Upstream maintains its own Nix package, so
-    # follow its `stable` branch (latest release, currently v1.8.0) and build it against
-    # this repo's nixpkgs instead of pulling a second copy.
+    # Pi coding agent. nixpkgs lags upstream releases: 26.11 ships 1.6.0 while upstream is
+    # on 1.8.0. Upstream maintains its own Nix package, so follow its `stable` branch and
+    # build it against this repo's nixpkgs instead of pulling a second copy.
     pi = {
       url = "github:earendil-works/pi/stable";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Noctalia desktop shell. nixos-26.05 pins 5.0.1 while upstream is on 5.6.0; upstream
-    # maintains its own Nix package, so pin the release tag and build it against this
-    # repo's nixpkgs. Bump the tag when upgrading.
-    noctalia = {
-      url = "github:noctalia-dev/noctalia/v5.6.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

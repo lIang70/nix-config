@@ -24,7 +24,7 @@ in
   # variable is what lets it find the GTK theme, icon theme and cursor installed below.
   systemd.services.greetd.environment.XDG_DATA_DIRS = "/run/current-system/sw/share";
 
-  programs.regreet = {
+  services.displayManager.regreet = {
     enable = true;
 
     # -s keeps VT switching enabled, i.e. Ctrl+Alt+F2 still gets you a getty. On a VM where

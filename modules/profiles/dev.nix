@@ -83,7 +83,8 @@
       upx
       sshpass
       # agent CLIs (pi is the one driven from this repo; drop the line if unused). Taken
-      # from the upstream flake, because nixpkgs 26.05 still ships 0.75.4.
+      # from the upstream flake, because nixpkgs 26.11 still ships 1.6.0 while upstream is on
+      # 1.8.0.
       inputs.pi.packages.${pkgs.stdenv.hostPlatform.system}.pi
       # containers
       docker-compose

@@ -13,6 +13,6 @@
   powerManagement.cpuFreqGovernor = "powersave";
   services.power-profiles-daemon.enable = true;
 
-  # If the 26.05 kernel misbehaves on this CPU, uncomment to use the latest one
+  # If the 26.11 kernel misbehaves on this CPU, uncomment to use the latest one
   # boot.kernelPackages = pkgs.linuxPackages_latest;
 }

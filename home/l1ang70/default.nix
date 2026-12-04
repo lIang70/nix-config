@@ -22,14 +22,8 @@ let
     else
       base;
 
-  # nixos-26.05 pins Noctalia 5.0.1; take 5.6.0 from the upstream flake instead.
-  noctalia = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
-
-  # cc-switch 4.0.47 from the local source package. The 26.05 pnpm_10 is marked
-  # insecure, so take the fixed pnpm 10 from nixpkgs-unstable for the build only.
-  ccSwitch = pkgs.callPackage ../../pkgs/cc-switch {
-    pnpm_10 = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.pnpm_10;
-  };
+  # cc-switch 4.0.47 from the local source package; 26.11 still ships 3.16.5.
+  ccSwitch = pkgs.callPackage ../../pkgs/cc-switch { };
 in
 {
   imports = [
@@ -176,6 +170,7 @@ in
   # Papirus icons and Bibata cursors. The theme package is overridden from nixpkgs'
   # default frappe/blue to mocha/blue so the name below resolves.
   home.pointerCursor = {
+    enable = true;
     package = pkgs.bibata-cursors;
     name = "Bibata-Modern-Classic";
     size = 24;
@@ -276,11 +271,11 @@ in
         font-family = "Maple Mono NF CN";
         font-size = 10;
         theme = "Catppuccin Mocha";
-        # macOS-style pane splits: Ghostty's Cmd+D / Cmd+Shift+D become Super+D /
-        # Super+Shift+D on Linux. Hyprland no longer binds Super+D, so Ghostty receives it.
+        # Pane splits. Ctrl+D shadows the shell's EOF shortcut, so pressing it in a
+        # terminal will split instead of closing stdin.
         keybind = [
-          "super+d=new_split:right"
-          "super+shift+d=new_split:down"
+          "ctrl+d=new_split:right"
+          "ctrl+shift+d=new_split:down"
         ];
         # Pure translucency, no blur: no compositor effect, so it costs almost nothing
         background-opacity = "0.92";
@@ -390,8 +385,8 @@ in
     end = [ "media", "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "control-center", "session" ]
   '';
 
-  # Same wiring as nixpkgs' programs.noctalia module (not in 26.05 yet): a systemd user
-  # service bound to the Hyprland session target, so it starts after the compositor.
+  # Kept manual instead of using HM's programs.noctalia module: the unit is bound to
+  # hyprland-session.target, so it starts after the compositor.
   systemd.user.services.noctalia = {
     Unit = {
       Description = "Noctalia Wayland desktop shell";
@@ -400,7 +395,7 @@ in
       After = [ "hyprland-session.target" ];
     };
     Service = {
-      ExecStart = "${noctalia}/bin/noctalia";
+      ExecStart = "${pkgs.noctalia}/bin/noctalia";
       Restart = "on-failure";
     };
     Install.WantedBy = [ "hyprland-session.target" ];

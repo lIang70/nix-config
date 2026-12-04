@@ -182,7 +182,7 @@ home-manager surface before the next rebuild does.
 
 - **i226-V link drops**: `modules/hardware/network.nix` keeps a commented-out
   `pcie_aspm=off` workaround.
-- **WiFi card model**: varies by production batch (MT7921/MT7922 or AX200/AX210). 26.05 ships
+- **WiFi card model**: varies by production batch (MT7921/MT7922 or AX200/AX210). 26.11 ships
   drivers for all of them, but confirm with `lspci -nn | grep -i net` first. The firmware
   itself is not free, so `network.nix` sets `hardware.enableRedistributableFirmware`; without
   it the card appears in `lspci` but `dmesg` complains about a missing `*.ucode`.
@@ -261,8 +261,7 @@ WeChat is **not installed by this flake**. The reasons, so nobody re-adds it bli
 
 | source | version | verdict |
 |---|---|---|
-| `nixos-26.05` → `pkgs.wechat` | 4.1.1.4 | upstream refuses it at login ("version too low") |
-| `nixkpgs-unstable` → `pkgs.wechat` | 4.1.13.29 (current upstream) | its fixed-output hash for the Tencent `.deb` no longer matches the archive.org snapshot (hash mismatch, CI reproduced it) |
+| `nixos-26.11` / `nixpkgs-unstable` → `pkgs.wechat` | 4.1.13.29 | its fixed-output hash for the Tencent `.deb` no longer matches the archive.org snapshot (hash mismatch, CI reproduced it) |
 
 The working route is Flatpak — Flathub tracks the upstream release, so there is no hash to
 maintain. It needs three overrides, otherwise file sending and Chinese input break:

@@ -37,7 +37,7 @@
 
   # The WiFi 6 card varies by batch. Confirm the model before tuning anything:
   #   lspci -nn | grep -i net
-  # The candidates, all driven and firmwared by 26.05 (needs the firmware line above):
+  # The candidates, all driven and firmwared by 26.11 (needs the firmware line above):
   #   MediaTek MT7921/MT7922 -> mt7921e
   #   Intel AX200 (cc-a0)    -> iwlwifi, kernel 5.1+  : 2.4/5GHz, BT 5.2
   #   Intel AX210 (ty-a0)    -> iwlwifi, kernel 5.10+ : adds 6GHz and BT 5.3
