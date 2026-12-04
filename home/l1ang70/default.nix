@@ -159,13 +159,6 @@ in
       patch:
         __include: rime_ice_suggestion:/
     '';
-
-    # Custom candidate-window theme: Tokyo Night palette, rounded corners, translucent
-    # background and a soft drop shadow. The theme is selected in classicui.conf.
-    dataFile."fcitx5/themes/tokyo-night-glass" = {
-      source = ./fcitx5-theme;
-      recursive = true;
-    };
   };
 
   # GTK/Qt look: Catppuccin Mocha (matching the Noctalia bar and the Hyprland border),
