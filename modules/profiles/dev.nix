@@ -78,6 +78,10 @@
       # containers / cluster
       kubectl
       lazydocker
+      # sandboxing: purr-kit's `sandbox-bwrap` host spawns this binary, and it is useful on
+      # its own for quick jails. No setuid wrapper is needed here: NixOS keeps unprivileged
+      # user namespaces enabled, so the plain nixpkgs build works (checked with --unshare-all).
+      bubblewrap
       # packaging / release plumbing
       nsis # binaries: makensis / nsis, for Windows installers
       upx
