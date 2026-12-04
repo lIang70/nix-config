@@ -56,6 +56,8 @@ in
       # browser: Google Chrome (unfree, allowed in modules/core/nix.nix). Wayland comes from
       # NIXOS_OZONE_WL=1 plus the ELECTRON_OZONE_PLATFORM_HINT set in modules/desktop/hyprland.nix.
       google-chrome
+      # mail
+      thunderbird
       # media / documents
       vlc
       imv
