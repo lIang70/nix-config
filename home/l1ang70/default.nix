@@ -141,28 +141,27 @@ in
     # compiled dictionaries and userdb next to this file, which is why the directory is not
     # symlinked wholesale.
     #
-    # `ascii_punct reset: 1` makes English punctuation the default. Without it rime-ice
-    # resets this switch to Chinese punctuation on every deploy/restart, and because this
-    # file is a read-only home-manager symlink, changing it from the Rime UI cannot stick.
+    # Schema-specific patch. `default.custom.yaml` cannot change rime_ice's switches;
+    # `rime_ice.custom.yaml` does. reset: 1 makes English punctuation the default on
+    # every deploy, so it survives a reboot. ascii_punct is deliberately omitted from
+    # switcher/save_options below: a state saved from the schema menu would otherwise
+    # override the reset. Remove both the reset and that omission if you want a manual
+    # Chinese selection to survive a restart instead.
+    dataFile."fcitx5/rime/rime_ice.custom.yaml".text = ''
+      patch:
+        switches/@1/reset: 1
+        # Do not let a previously saved ascii_punct state override the reset above;
+        # the other switches keep their normal save behaviour.
+        switcher/save_options:
+          - traditionalization
+          - emoji
+          - full_shape
+          - search_single_char
+    '';
+
     dataFile."fcitx5/rime/default.custom.yaml".text = ''
       patch:
         __include: rime_ice_suggestion:/
-        switches:
-          - name: ascii_mode
-            states: [ 中, Ａ ]
-          - name: ascii_punct
-            reset: 1
-            states: [ ¥, $ ]
-          - name: traditionalization
-            states: [ 简, 繁 ]
-          - name: emoji
-            reset: 1
-            states: [ 💀, 😄 ]
-          - name: full_shape
-            states: [ 半角, 全角 ]
-          - name: search_single_char
-            states: [ 正常, 单字 ]
-            abbrev: [ 词, 单 ]
     '';
   };
 
