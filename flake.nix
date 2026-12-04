@@ -177,6 +177,11 @@
           # modules/desktop/hyprland.nix branches on hostFacts; a VM is not a laptop
           _module.args.hostFacts = vmFacts;
 
+          # modules/profiles/dev.nix takes `inputs` (it installs inputs.pi). A nixosTest
+          # node is a plain module set and has no specialArgs, so without this line the
+          # whole `checks` output fails to evaluate with "attribute 'inputs' missing".
+          _module.args.inputs = inputs;
+
           my.dev.enable = true;
 
           # cage needs a usable DRM/GPU device and the test VM has none, so the greeter would
