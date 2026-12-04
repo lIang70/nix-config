@@ -78,9 +78,10 @@
     QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
     ELECTRON_OZONE_PLATFORM_HINT = "auto";
     GDK_BACKEND = "wayland,x11";
-    # fcitx5 input method environment variables (mainly for XWayland apps; Wayland-native
-    # apps talk to fcitx5 through the wayland frontend enabled in core/locale.nix)
-    GTK_IM_MODULE = "fcitx";
+    # fcitx5 input method environment variables. Do NOT set GTK_IM_MODULE on Wayland:
+    # it makes fcitx5 bypass the Wayland text-input frontend and show its startup
+    # "Wayland Diagnose" dialog. Native GTK apps use the Wayland frontend; XWayland
+    # apps use XMODIFIERS. Set GTK_IM_MODULE per-app only for an X11 GTK app that needs it.
     QT_IM_MODULE = "fcitx";
     XMODIFIERS = "@im=fcitx";
     SDL_IM_MODULE = "fcitx";
