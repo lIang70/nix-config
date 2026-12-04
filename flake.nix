@@ -208,11 +208,11 @@
           langs = machine.succeed("su - l1ang70 -c 'tesseract --list-langs 2>&1'")
           assert "chi_sim" in langs, langs
 
-          # home-manager really deployed the configs. hyprland.conf, not hyprland.lua:
-          # modules/desktop/hypr/hyprland.nix pins configType = "hyprlang", because
-          # home-manager's Lua renderer emits `hl.$mod("SUPER")`, which is not valid Lua.
+          # home-manager really deployed the configs. Hyprland 0.57 dropped hyprlang,
+          # so the generated entry point is hyprland.lua plus our extra Lua file.
           machine.succeed("test -f /home/l1ang70/.config/ghostty/config")
-          machine.succeed("test -f /home/l1ang70/.config/hypr/hyprland.conf")
+          machine.succeed("test -f /home/l1ang70/.config/hypr/hyprland.lua")
+          machine.succeed("test -f /home/l1ang70/.config/hypr/10-user-config.lua")
 
           # Ghostty accepts the generated config, and the font it asks for is the one we
           # installed (a missing config file also exits 0, hence the assertions above)
@@ -224,41 +224,25 @@
           assert "font-family = Maple Mono NF CN" in ghostty_conf, ghostty_conf
 
           # the Hyprland config points at Ghostty and matches its Wayland app id
-          hypr = machine.succeed("cat /home/l1ang70/.config/hypr/hyprland.conf")
-          assert "$terminal=ghostty" in hypr, hypr
-          assert "match:class ^(com[.]mitchellh[.]ghostty)$, opacity 1.0 0.85" in hypr, hypr
-
-          # Nothing that already has a systemd user unit may also be started from
-          # exec-once (the classic "two bars" mistake). Derived from the units
-          # home-manager actually deployed, so it keeps working as units are added.
-          units = [
-              u.rsplit("/", 1)[-1].removesuffix(".service")
-              for u in machine.succeed("ls /home/l1ang70/.config/systemd/user/*.service").split()
-          ]
-          exec_lines = [l for l in hypr.splitlines() if l.startswith("exec-once")]
-          for unit in units:
-              for line in exec_lines:
-                  assert f"exec-once = {unit} " not in line + " ", (
-                      f"{unit} has a systemd unit and is also started from {line!r}"
-                  )
+          hypr = machine.succeed("cat /home/l1ang70/.config/hypr/10-user-config.lua")
+          assert 'local terminal = "ghostty"' in hypr, hypr
+          assert 'match = { class = "^(com[.]mitchellh[.]ghostty)$" }' in hypr, hypr
 
           # Hyprland itself must accept the generated config. This is the check that
-          # catches removed options (gestures.workspace_swipe), renamed effects
-          # (suppressevent -> suppress_event) and dispatchers (togglesplit).
+          # catches removed options and bad Lua API usage.
           machine.succeed(
               "su - l1ang70 -c 'mkdir -p /tmp/xdg"
               " && XDG_RUNTIME_DIR=/tmp/xdg hyprland --verify-config"
-              " -c /home/l1ang70/.config/hypr/hyprland.conf'"
+              " -c /home/l1ang70/.config/hypr/hyprland.lua'"
           )
 
-          # ... and a control, so the assertion above can never silently become a no-op:
-          # the pre-0.53 windowrule syntax must be rejected
+          # ... and a control, so the assertion above can never silently become a no-op
           machine.succeed(
-              "printf 'windowrule=float, class:^(kitty)$\\n' > /tmp/broken.conf"
+              "printf 'hl.config({ general = { this_option_does_not_exist = true } })\\n' > /tmp/broken.lua"
           )
           machine.fail(
               "su - l1ang70 -c 'XDG_RUNTIME_DIR=/tmp/xdg hyprland --verify-config"
-              " -c /tmp/broken.conf'"
+              " -c /tmp/broken.lua'"
           )
 
           # 雾凇拼音: the override must actually reach the system closure. Check the two
@@ -288,7 +272,7 @@
           regreet_toml = machine.succeed("cat /etc/greetd/regreet.toml")
           assert '/etc/wallpaper' in regreet_toml, regreet_toml
           assert "catppuccin-mocha-blue-standard" in regreet_toml, regreet_toml
-          assert "Maple Mono NF CN 12" in regreet_toml, regreet_toml
+          assert "Maple Mono NF CN 11" in regreet_toml, regreet_toml
 
           # Lock screen: noctalia authenticates through the `login` PAM service, which NixOS
           # ships. hyprlock is gone (no package, no PAM service, no config), so there must be

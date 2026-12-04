@@ -42,7 +42,7 @@ Three meanings of "layered":
    provides the default, upper layer overrides" is always safe.
 3. **Scope layering** — system layer (kernel/drivers/services/session) vs user layer
    (dotfiles/user packages) vs program layer (`programs.*`). Hyprland spans the first two:
-   session files and portals must live in the system layer, `hyprland.conf` lives in the
+   session files and portals must live in the system layer, `hyprland.lua` lives in the
    user layer.
 
 **Adding a second machine** = create `hosts/<name>/default.nix`, add one
@@ -151,7 +151,7 @@ A rollback only covers system generations — it **cannot** roll back your own f
 | `eval <host>` | injects the fake hardware for hosts that are still a placeholder → `nix flake check` → a separate eval of `toplevel.drvPath` | yes |
 | `format` | `nixfmt --check` | yes |
 | `lint` | `statix` / `deadnix` | yes |
-| `vm-smoke` | boots `checks.x86_64-linux.smoke` (a real NixOS VM) and asserts fonts, the generated Ghostty config, `Hyprland --verify-config` on the generated `hyprland.conf` (plus a control that a broken config is rejected), `clash-verge.service` and the CLI tools | yes |
+| `vm-smoke` | boots `checks.x86_64-linux.smoke` (a real NixOS VM) and asserts fonts, the generated Ghostty config, `Hyprland --verify-config` on the generated `hyprland.lua` (plus a control that a broken config is rejected), `clash-verge.service` and the CLI tools | yes |
 | `ci` | aggregate: fails unless every job above succeeded | yes (the only required check) |
 
 Branch protection on `main` requires the single check `ci`, not individual job names: the
@@ -334,7 +334,7 @@ deliberate rather than default are:
 | GTK theme / icons / cursor | `home/l1ang70/default.nix` | `catppuccin-gtk` (overridden from the default frappe/blue to **mocha**/blue), Papirus-Dark icons, Bibata cursors |
 | Launcher | Noctalia panel (`noctalia msg panel-toggle launcher`) | `ALT+SPACE`; also `SUPER+C` for the clipboard panel |
 | Notifications | Noctalia's daemon (`[notification] enable_daemon`) | mako and its config are gone |
-| Window look | `hypr/hyprland.nix` | `gaps_out 16`, `border_size 3`, gradient border, `blur size 10 passes 3` |
+| Window look | `hypr/hyprland.lua` | `gaps_out 16`, `border_size 3`, gradient border, `blur size 10 passes 3` |
 | Wallpaper (single source) | `modules/desktop/wallpaper.nix` | pinned image exposed at `/etc/wallpaper`, so the greeter (running as `greeter`) can use it too |
 | Login screen | `modules/desktop/greeter.nix` | ReGreet on cage: same wallpaper, Catppuccin theme, Maple Mono, Bibata cursor; `cageArgs = [ "-s" ]` keeps Ctrl+Alt+F* working |
 | Lock screen | Noctalia (`noctalia msg session lock`, also hypridle's `lock_cmd`) | hyprlock and its PAM service are gone; the smoke test asserts `/etc/pam.d/hyprlock` does not exist |
