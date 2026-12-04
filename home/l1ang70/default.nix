@@ -58,6 +58,13 @@ in
       google-chrome
       # mail
       thunderbird
+      # messaging: Slack/Discord/WhatsApp/Telegram/... in one window. It is the repacked
+      # .deb (mkFranzDerivation), not an Electron built from source, so there is no
+      # per-nixpkgs override to write. Wayland needs nothing extra here: the wrapper
+      # turns NIXOS_OZONE_WL=1 (modules/desktop/hyprland.nix) into
+      # --ozone-platform-hint=auto --enable-features=WaylandWindowDecorations,...
+      # Its accounts/settings live in ~/.config/Ferdium, which stays writable.
+      ferdium
       # media / documents
       vlc
       imv
