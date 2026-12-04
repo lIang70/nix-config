@@ -60,6 +60,12 @@ in
       vlc
       imv
       zathura
+      # ArtCraft office apps (nixpkgs packages; upstream 0.20.0 source does not build
+      # because of its craft-libs/hayro patch mismatch). The packages also ship the
+      # corresponding *-cli binaries.
+      wordcraft
+      gridcraft
+      deckcraft
       # media toolbox
       aria2
       yt-dlp
