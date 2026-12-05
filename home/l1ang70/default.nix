@@ -66,6 +66,9 @@ in
       wordcraft
       gridcraft
       deckcraft
+      # ArtCraft media apps (same nixpkgs source packages, CLI included)
+      photocraft
+      filmcraft
       # media toolbox
       aria2
       yt-dlp
