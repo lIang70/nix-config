@@ -24,6 +24,7 @@
 
     # ---- desktop layer ----
     ../../modules/desktop/hyprland.nix
+    ../../modules/desktop/keyd.nix
     ../../modules/desktop/audio.nix
     ../../modules/desktop/fonts.nix
     ../../modules/desktop/flatpak.nix

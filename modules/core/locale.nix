@@ -27,7 +27,7 @@
     # deprecated. fcitx5-rime already bundles rime-data, and fcitx5-with-addons brings
     # fcitx5-gtk / fcitx5-qt / fcitx5-configtool along on its own, so only rime is listed.
     # After the first login deploy a schema in fcitx5-configtool (Rime -> luna_pinyin etc.)
-    # and toggle it with SUPER+SPACE.
+    # and toggle it with Ctrl+Space (fcitx5's default trigger).
     inputMethod = {
       enable = true;
       type = "fcitx5";

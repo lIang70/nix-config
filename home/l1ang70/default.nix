@@ -118,9 +118,10 @@ in
     configFile = {
       "nvim".source = inputs.neovim-config;
 
-      # fcitx5's input method list. Without this the profile is empty, so `fcitx5-remote -t`
-      # (the SUPER+SPACE bind and the Noctalia bar's input-method pill) toggles between
-      # nothing and nothing, which is why it looked like "the keyboard does not respond".
+      # fcitx5's input method list. Without this the profile is empty, so Ctrl+Space
+      # (fcitx5's trigger) and the Noctalia bar's input-method pill (`fcitx5-remote -t`)
+      # toggle between nothing and nothing, which is why it looked like "the keyboard
+      # does not respond".
       # Rime has to be *in* the group
       # for it to be switchable at all. fcitx5 rewrites this file when you edit IMEs in
       # configtool, so change the list here instead - the file is a read-only store symlink

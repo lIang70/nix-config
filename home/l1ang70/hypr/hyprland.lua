@@ -229,7 +229,6 @@ hl.bind(mod .. " + A", hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen"))
 hl.bind(mod .. " + ESCAPE", hl.dsp.exec_cmd("noctalia msg session lock"))
 hl.bind(mod .. " + SHIFT + ESCAPE", hl.dsp.exec_cmd("noctalia msg panel-toggle session-menu"))
 hl.bind(mod .. " + C", hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"))
-hl.bind(mod .. " + SPACE", hl.dsp.exec_cmd("fcitx5-remote -t"))
 
 -- volume / brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
