@@ -52,6 +52,10 @@ in
       # --ozone-platform-hint=auto --enable-features=WaylandWindowDecorations,...
       # Its accounts/settings live in ~/.config/Ferdium, which stays writable.
       ferdium
+      # Tencent WeChat, official Linux build (unfree; allowUnfree is set in
+      # modules/core/nix.nix). The package wrapper already wires up Wayland and
+      # fcitx5, so no extra module is needed.
+      wechat
       # media / documents
       vlc
       imv
