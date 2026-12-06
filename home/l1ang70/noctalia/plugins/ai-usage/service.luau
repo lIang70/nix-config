@@ -3,7 +3,7 @@
 --
 -- Providers are fetched independently and published as one map:
 --   aiusage.providers[id] = { status, enabled, configured, ...provider fields }
---   aiusage.order         = { "deepseek", "ark" }
+--   aiusage.order         = { "deepseek", "ark", "bailian" }
 --
 -- The bar and panel never fetch, parse credentials, or branch on a provider
 -- list; they only render this map.
@@ -31,11 +31,15 @@ for _, id in ipairs(registry.order) do
   elseif id == "ark" then
     snapshots[id].items = {}
     snapshots[id].viewer = nil
+  elseif id == "bailian" then
+    snapshots[id].windows = {}
+    snapshots[id].has_quota_data = false
   end
 end
 
 local deepseekBusy = false
 local arkBusy = false
+local bailianBusy = false
 
 local function trim(value)
   if type(value) ~= "string" then return "" end
@@ -61,6 +65,9 @@ local function publish()
     elseif id == "ark" then
       item.items = source.items
       item.viewer = source.viewer
+    elseif id == "bailian" then
+      item.windows = source.windows
+      item.has_quota_data = source.has_quota_data
     end
     out[id] = item
   end
@@ -88,15 +95,6 @@ end
 local function deepseekKey()
   local configured = trim(noctalia.getConfig("deepseek_api_key"))
   if configured ~= "" then return configured end
-
-  local home = noctalia.getenv("HOME") or ""
-  if home ~= "" then
-    local fromFile = noctalia.readFile(home .. "/.config/noctalia/secrets/deepseek")
-    if fromFile ~= nil then
-      local value = trim(fromFile)
-      if value ~= "" then return value end
-    end
-  end
 
   local fromEnv = trim(noctalia.getenv("DEEPSEEK_API_KEY"))
   if fromEnv ~= "" then return fromEnv end
@@ -366,11 +364,235 @@ local function refreshArk()
   end
 end
 
+-- ── Bailian Token Plan ───────────────────────────────────────────────────────
+
+local BAILIAN_UNIT_HOURS = { Hour = 1, Day = 24, Week = 24 * 7, Month = 24 * 30 }
+
+local function bailianCommand()
+  local configured = trim(noctalia.getConfig("bl_path"))
+  if configured ~= "" then return configured end
+  if noctalia.commandExists("bl") then return "bl" end
+  if noctalia.commandExists("bailian") then return "bailian" end
+
+  local home = noctalia.getenv("HOME") or ""
+  if home ~= "" then
+    for _, name in ipairs({ "bl", "bailian" }) do
+      local fallback = home .. "/.local/bin/" .. name
+      if noctalia.fileExists(fallback) then return fallback end
+    end
+  end
+  return "bl"
+end
+
+local function bailianArgs()
+  return { bailianCommand(), "usage", "token-plan", "--output", "json" }
+end
+
+local function bailianWindowLabel(count, unit)
+  if count == 1 and unit == "Month" then return "monthly" end
+  if count == 1 and unit == "Week" then return "weekly" end
+  if count == 1 and unit == "Day" then return "daily" end
+  if count == 5 and unit == "Hour" then return "5h" end
+  return tostring(count) .. string.sub(unit, 1, 1):lower()
+end
+
+local function bailianResetText(value)
+  local ms = tonumber(value)
+  if ms == nil or ms <= 0 then return nil end
+  local ok, text = pcall(os.date, "%Y-%m-%d %H:%M", math.floor(ms / 1000))
+  if ok and text ~= nil then return text end
+  return nil
+end
+
+-- bl emits one flat object such as
+--   { per5HourPercentage = 0.42, per1WeekResetTime = 176..., hasQuotaData = true }
+-- Percentages are ratios in [0, 1]; reset times are epoch milliseconds. Discover
+-- the windows instead of hard-coding 5h/7d/30d, because plans differ.
+local function bailianWindows(decoded)
+  local found = {}
+  for key, value in pairs(decoded) do
+    -- Lua patterns have no alternation, so split the suffix explicitly.
+    local countText, body = string.match(tostring(key), "^per(%d+)(.+)$")
+    local unit, kind = nil, nil
+    if body ~= nil then
+      if string.sub(body, -10) == "Percentage" then
+        unit = string.sub(body, 1, -11)
+        kind = "Percentage"
+      elseif string.sub(body, -9) == "ResetTime" then
+        unit = string.sub(body, 1, -10)
+        kind = "ResetTime"
+      end
+    end
+    local numberValue = tonumber(value)
+    if countText ~= nil and kind ~= nil and BAILIAN_UNIT_HOURS[unit] ~= nil and numberValue ~= nil then
+      local id = "per" .. countText .. unit
+      local window = found[id]
+      if window == nil then
+        window = { count = tonumber(countText), unit = unit }
+        found[id] = window
+      end
+      if kind == "Percentage" then
+        window.ratio = numberValue
+      else
+        window.reset_ms = numberValue
+      end
+    end
+  end
+
+  local windows = {}
+  for _, window in pairs(found) do
+    local percent = nil
+    -- Normal contract is a ratio, but accept an already-percent value too if a
+    -- future CLI changes the unit. Anything else stays absent rather than 0%.
+    if window.ratio ~= nil then
+      if window.ratio >= 0 and window.ratio <= 1 then
+        percent = window.ratio * 100
+      elseif window.ratio > 1 and window.ratio <= 100 then
+        percent = window.ratio
+      end
+    end
+    windows[#windows + 1] = {
+      label = bailianWindowLabel(window.count, window.unit),
+      percent = percent,
+      reset_at = bailianResetText(window.reset_ms),
+      sort_hours = window.count * (BAILIAN_UNIT_HOURS[window.unit] or 0),
+    }
+  end
+
+  table.sort(windows, function(left, right) return left.sort_hours < right.sort_hours end)
+  local hasQuotaData = false
+  for _, window in ipairs(windows) do
+    if window.percent ~= nil then hasQuotaData = true end
+    window.sort_hours = nil
+  end
+  return windows, hasQuotaData
+end
+
+local function bailianError(decoded)
+  local err = decoded.error
+  if err == nil or err == false then return nil end
+
+  local message = "bl failed"
+  local hint = ""
+  if type(err) == "table" then
+    message = tostring(err.message or err.code or message)
+    hint = tostring(err.hint or "")
+  else
+    message = tostring(err)
+  end
+
+  local lower = string.lower(message .. " " .. hint)
+  local auth = string.find(lower, "login", 1, true) ~= nil
+    or string.find(lower, "auth", 1, true) ~= nil
+    or string.find(lower, "credential", 1, true) ~= nil
+    or string.find(lower, "session", 1, true) ~= nil
+  if hint ~= "" then message = message .. " (" .. hint .. ")" end
+  if #message > 300 then message = string.sub(message, 1, 300) .. "..." end
+  return message, auth
+end
+
+local function bailianFailure(status, detail, configured)
+  setProvider("bailian", {
+    status = status,
+    enabled = true,
+    configured = configured == true,
+    error = detail,
+  })
+end
+
+local function refreshBailian()
+  if not registry.enabled("bailian") then
+    setProvider("bailian", {
+      status = "disabled",
+      enabled = false,
+      configured = false,
+      windows = {},
+      has_quota_data = false,
+      updated_at = nil,
+    })
+    return
+  end
+  if bailianBusy then return end
+
+  bailianBusy = true
+  setProvider("bailian", {
+    enabled = true,
+    status = #snapshots.bailian.windows == 0 and "loading" or snapshots.bailian.status,
+  })
+
+  local started = noctalia.runAsync(bailianArgs(), function(result)
+    bailianBusy = false
+
+    local stdout = tostring(result and result.stdout or "")
+    local stderr = tostring(result and result.stderr or "")
+    local decoded = nil
+    if stdout ~= "" then
+      local ok, value = pcall(noctalia.json.decode, stdout)
+      if ok and type(value) == "table" then decoded = value end
+    end
+    -- Errors are JSON on stderr with --output json; fall back to it only when
+    -- stdout had no payload, so a warning envelope cannot mask a good result.
+    if decoded == nil and stderr ~= "" then
+      local ok, value = pcall(noctalia.json.decode, stderr)
+      if ok and type(value) == "table" then decoded = value end
+    end
+
+    if decoded ~= nil then
+      local message, auth = bailianError(decoded)
+      if message ~= nil then
+        local status = #snapshots.bailian.windows > 0 and "stale"
+          or (auth and "auth_required" or "error")
+        bailianFailure(status, message, not auth)
+        return
+      end
+
+      local windows, hasQuotaData = bailianWindows(decoded)
+      setProvider("bailian", {
+        status = hasQuotaData and "ok" or "empty",
+        enabled = true,
+        configured = true,
+        windows = windows,
+        has_quota_data = hasQuotaData,
+        updated_at = formatClock(),
+      })
+      return
+    end
+
+    local code = result and result.exitCode or -1
+    if result ~= nil and result.timedOut then
+      bailianFailure(#snapshots.bailian.windows > 0 and "stale" or "error", noctalia.tr("error.bl_timeout"), true)
+    elseif code == 127 then
+      setProvider("bailian", {
+        status = "not_installed",
+        enabled = true,
+        configured = false,
+        windows = {},
+        has_quota_data = false,
+        error = noctalia.tr("error.bl_missing"),
+      })
+    else
+      local detail = trim(stderr)
+      if #detail > 300 then detail = string.sub(detail, 1, 300) .. "..." end
+      bailianFailure(
+        #snapshots.bailian.windows > 0 and "stale" or "error",
+        detail ~= "" and detail or ("bl exited " .. tostring(code)),
+        true
+      )
+    end
+  end, 30000)
+
+  if not started then
+    bailianBusy = false
+    bailianFailure(#snapshots.bailian.windows > 0 and "stale" or "error", noctalia.tr("error.bl_spawn_failed"), true)
+  end
+end
+
 -- ── Lifecycle ────────────────────────────────────────────────────────────────
 
 local function refreshAll()
   refreshDeepSeek()
   refreshArk()
+  refreshBailian()
 end
 
 local function schedule()

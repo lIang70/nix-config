@@ -5,13 +5,17 @@
     "parse_failed": "无法解析 API 响应",
     "arkcli_missing": "未安装 arkcli，或不在 PATH 中",
     "spawn_failed": "无法启动 arkcli",
-    "timeout": "arkcli 超过 30 秒未响应"
+    "timeout": "arkcli 超过 30 秒未响应",
+    "bl_missing": "未安装 bl，或不在 PATH 中",
+    "bl_spawn_failed": "无法启动 bl",
+    "bl_timeout": "bl 超过 30 秒未响应"
   },
   "period": {
     "5h": "5 小时",
     "session": "会话",
     "weekly": "每周",
-    "monthly": "每月"
+    "monthly": "每月",
+    "daily": "每日"
   },
   "panel": {
     "title": "AI 用量",
@@ -24,7 +28,7 @@
     "copy_command": "复制命令",
     "deepseek": {
       "unconfigured": "未配置 DeepSeek 密钥",
-      "unconfigured_desc": "在插件设置中填写，或写入 ~/.config/noctalia/secrets/deepseek。",
+      "unconfigured_desc": "在插件设置中填写。",
       "low_balance": "低于低余额阈值",
       "wallet": "钱包",
       "wallet_detail": "{total} 总额 · {granted} 赠送 · {topped} 充值"
@@ -35,6 +39,14 @@
       "no_plan": "没有 Ark 套餐数据",
       "not_subscribed": "没有生效中的订阅",
       "resets": "{time} 重置"
+    },
+    "bailian": {
+      "not_installed": "未安装百炼 CLI（bl）",
+      "login_required": "需要登录百炼控制台",
+      "no_data": "没有百炼 Token Plan 数据",
+      "no_quota": "接口未返回百分比",
+      "unlimited": "接口未返回配额使用比例，额度可能不限；请到百炼控制台确认。",
+      "resets": "{time} 重置"
     }
   },
   "settings": {
@@ -44,7 +56,7 @@
     },
     "deepseek_api_key": {
       "label": "DeepSeek API 密钥",
-      "description": "可选。留空则读取 ~/.config/noctalia/secrets/deepseek 或 DEEPSEEK_API_KEY。"
+      "description": "DeepSeek 必填。保存在 Noctalia 插件设置的 secret 字段中。"
     },
     "low_balance_threshold": {
       "label": "低余额阈值",
@@ -89,7 +101,26 @@
       "description": "选择要显示和配置的 Provider。",
       "option": {
         "deepseek": "DeepSeek",
-        "ark": "火山 Ark"
+        "ark": "火山 Ark",
+        "bailian": "百炼 Token Plan"
+      }
+    },
+    "enable_bailian": {
+      "label": "启用百炼 Token Plan",
+      "description": "执行 bl usage token-plan，并允许在状态栏和面板中显示。"
+    },
+    "bl_path": {
+      "label": "bl 路径",
+      "description": "可选的绝对路径。留空使用 PATH 中的 bl。"
+    },
+    "bailian_window": {
+      "label": "百炼窗口",
+      "description": "状态栏显示的窗口。最紧会选择占用最高的周期。",
+      "option": {
+        "worst": "最紧",
+        "5h": "5 小时",
+        "weekly": "每周",
+        "monthly": "每月"
       }
     }
   },
@@ -116,7 +147,10 @@
     "install_arkcli": "npm install -g --prefix ~/.local @volcengine/ark-cli@latest",
     "ark_product": "Ark 产品",
     "ark_window": "Ark 窗口",
-    "ark_reset": "重置时间"
+    "ark_reset": "重置时间",
+    "install_bl": "npm install -g --prefix ~/.local bailian-cli",
+    "bailian_window": "Token Plan 窗口",
+    "bailian_reset": "重置时间"
   },
   "widget": {
     "disabled": "已关",
@@ -126,6 +160,10 @@
       "no_key": "设置密钥"
     },
     "ark": {
+      "login": "登录",
+      "no_plan": "无套餐"
+    },
+    "bailian": {
       "login": "登录",
       "no_plan": "无套餐"
     }

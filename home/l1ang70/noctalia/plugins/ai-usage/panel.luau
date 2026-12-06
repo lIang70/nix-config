@@ -6,6 +6,7 @@ local registry = require("./providers.luau")
 
 local providers = {}
 local selected = nil
+local render
 
 local SYMBOLS = {
   CNY = "¥",
@@ -32,6 +33,7 @@ local PERIOD_KEYS = {
   session = "period.session",
   weekly = "period.weekly",
   monthly = "period.monthly",
+  daily = "period.daily",
 }
 
 local function tr(key, args)
@@ -392,6 +394,108 @@ local function arkCard(meta)
   return ui.column({ fill = "surface_container/0.3", radius = 14, padding = 14, gap = 9 }, body)
 end
 
+local function bailianCard(meta)
+  local state = stateFor("bailian")
+  local body = { providerHeader(meta, state), ui.separator({}) }
+
+  if state.status == "disabled" then
+    body[#body + 1] = ui.label({ text = tr("panel.disabled"), fontSize = 12, color = "on_surface_variant" })
+    body[#body + 1] = ui.label({ text = tr("panel.disabled_hint"), fontSize = 10, color = "on_surface_variant", maxLines = 2 })
+    body[#body + 1] = settingsButton()
+    return ui.column({ fill = "surface_container/0.3", radius = 14, padding = 14, gap = 9 }, body)
+  end
+
+  if state.status == "not_installed" then
+    local command = "npm install -g --prefix ~/.local bailian-cli"
+    body[#body + 1] = ui.label({ text = tr("panel.bailian.not_installed"), fontSize = 12, color = "error" })
+    body[#body + 1] = ui.label({
+      text = command,
+      fontSize = 10,
+      color = "on_surface_variant",
+      maxLines = 2,
+    })
+    local button = copyButton(tr("panel.copy_command"), command)
+    if button ~= nil then body[#body + 1] = button end
+    body[#body + 1] = updatedRow(state)
+    return ui.column({ fill = "surface_container/0.3", radius = 14, padding = 14, gap = 9 }, body)
+  end
+
+  if state.status == "auth_required" then
+    body[#body + 1] = ui.label({ text = tr("panel.bailian.login_required"), fontSize = 12, color = "error" })
+    body[#body + 1] = ui.label({ text = "bl auth login --oauth", fontSize = 11, color = "on_surface_variant" })
+    local button = copyButton(tr("panel.copy_command"), "bl auth login --oauth")
+    if button ~= nil then body[#body + 1] = button end
+    body[#body + 1] = updatedRow(state)
+    return ui.column({ fill = "surface_container/0.3", radius = 14, padding = 14, gap = 9 }, body)
+  end
+
+  local line = errorLine(state)
+  if line ~= nil then body[#body + 1] = line end
+
+  local windows = type(state.windows) == "table" and state.windows or {}
+  if #windows == 0 then
+    body[#body + 1] = ui.label({
+      text = state.status == "loading" and tr("widget.loading") or tr("panel.bailian.no_data"),
+      fontSize = 12,
+      color = "on_surface_variant",
+    })
+  end
+
+  for _, period in ipairs(windows) do
+    local percent = period.percent
+    local color = percent ~= nil and usageColor(percent) or "on_surface_variant"
+    local detail = percent ~= nil and percentText(period) or tr("panel.bailian.no_quota")
+
+    local periodRow = {
+      ui.row({ justify = "space_between", gap = 8, align = "center" }, {
+        ui.label({ text = periodLabel(period.label), fontSize = 11, color = "on_surface" }),
+        ui.label({ text = detail, fontSize = 11, fontWeight = "medium", color = color }),
+      }),
+    }
+
+    if percent ~= nil then
+      periodRow[#periodRow + 1] = ui.progress({
+        progress = ratio(percent),
+        height = 5,
+        radius = 2,
+        fill = color,
+        track = "on_surface/0.10",
+      })
+    end
+
+    if period.reset_at ~= nil then
+      periodRow[#periodRow + 1] = ui.row({ gap = 4, align = "center" }, {
+        ui.glyph({ name = "clock", size = 9, color = "on_surface_variant" }),
+        ui.label({
+          text = tr("panel.bailian.resets", { time = shortReset(period.reset_at) }),
+          fontSize = 9,
+          color = "on_surface_variant",
+        }),
+      })
+    end
+
+    body[#body + 1] = ui.column({
+      gap = 4,
+      padding = 9,
+      radius = 9,
+      fill = "surface_container/0.2",
+    }, periodRow)
+  end
+
+  if state.has_quota_data == false then
+    body[#body + 1] = ui.label({
+      text = tr("panel.bailian.unlimited"),
+      fontSize = 10,
+      color = "on_surface_variant",
+      maxLines = 3,
+    })
+  end
+
+  body[#body + 1] = updatedRow(state)
+
+  return ui.column({ fill = "surface_container/0.3", radius = 14, padding = 14, gap = 9 }, body)
+end
+
 local function providerTab(id, meta)
   local state = stateFor(id)
   local active = id == selected
@@ -468,11 +572,18 @@ local function tabs()
   return ui.row({ gap = 6, align = "center" }, children)
 end
 
-local function render()
+render = function()
   local meta = registry.get(selected) or registry.get(registry.order[1])
   if meta == nil then return end
 
-  local card = selected == "ark" and arkCard(meta) or deepseekCard(meta)
+  local card
+  if selected == "ark" then
+    card = arkCard(meta)
+  elseif selected == "bailian" then
+    card = bailianCard(meta)
+  else
+    card = deepseekCard(meta)
+  end
 
   panel.render(ui.column({ flexGrow = 1, gap = 10, padding = 12 }, {
     header(),

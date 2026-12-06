@@ -66,6 +66,19 @@ local function bestArkPeriod(state, wanted)
   return bestItem, bestPeriod
 end
 
+local function bestBailianWindow(state, wanted)
+  local best, bestPercent = nil, -1
+  for _, period in ipairs(type(state.windows) == "table" and state.windows or {}) do
+    local matches = wanted == nil or tostring(period.label) == wanted
+    local percent = tonumber(period.percent)
+    if matches and percent ~= nil and percent > bestPercent then
+      bestPercent = percent
+      best = period
+    end
+  end
+  return best
+end
+
 local function baseTooltip(meta, status)
   return {
     { key = noctalia.tr("tooltip.provider"), value = meta.name },
@@ -210,6 +223,80 @@ local function renderArk(meta, state)
   barWidget.setTooltip(tooltip)
 end
 
+local function renderBailian(meta, state)
+  if state.status == "disabled" then
+    barWidget.setGlyph(meta.glyph)
+    barWidget.setText(noctalia.tr("widget.disabled"))
+    barWidget.setColor("on_surface_variant")
+    barWidget.setTooltip(baseTooltip(meta, noctalia.tr("status.disabled")))
+    return
+  end
+
+  if state.status == "not_installed" then
+    barWidget.setGlyph("terminal")
+    barWidget.setText("bl")
+    barWidget.setColor("error")
+    barWidget.setTooltip({
+      { key = noctalia.tr("tooltip.provider"), value = meta.name },
+      { key = noctalia.tr("tooltip.status"), value = noctalia.tr("status.not_installed") },
+      { key = noctalia.tr("tooltip.action"), value = noctalia.tr("tooltip.install_bl") },
+    })
+    return
+  end
+
+  if state.status == "auth_required" then
+    barWidget.setGlyph("lock")
+    barWidget.setText(noctalia.tr("widget.bailian.login"))
+    barWidget.setColor("error")
+    barWidget.setTooltip({
+      { key = noctalia.tr("tooltip.provider"), value = meta.name },
+      { key = noctalia.tr("tooltip.status"), value = noctalia.tr("status.auth_required") },
+      { key = noctalia.tr("tooltip.action"), value = "bl auth login --oauth" },
+    })
+    return
+  end
+
+  local wanted = tostring(noctalia.getConfig("bailian_window") or "worst")
+  local period = bestBailianWindow(state, wanted ~= "worst" and wanted or nil)
+  if period == nil and wanted ~= "worst" then
+    period = bestBailianWindow(state, nil)
+  end
+
+  if period == nil then
+    local isError = state.status == "error" or state.status == "stale"
+    barWidget.setGlyph(isError and "alert-circle" or meta.glyph)
+    barWidget.setText(isError and noctalia.tr("widget.error")
+      or (state.status == "loading" and "…" or noctalia.tr("widget.bailian.no_plan")))
+    barWidget.setColor(isError and "error" or "on_surface_variant")
+    barWidget.setTooltip(baseTooltip(meta, state.error or noctalia.tr("status." .. tostring(state.status or "empty"))))
+    return
+  end
+
+  local percent = period.percent or 0
+  barWidget.setGlyph(meta.glyph)
+  barWidget.setText(string.format("%.0f%%", percent))
+  if percent >= 90 then
+    barWidget.setColor("error")
+  elseif percent >= 75 then
+    barWidget.setColor("secondary")
+  elseif state.status == "stale" then
+    barWidget.setColor("on_surface_variant")
+  else
+    barWidget.setColor("primary")
+  end
+
+  local tooltip = {
+    { key = noctalia.tr("tooltip.provider"), value = meta.name },
+    { key = noctalia.tr("tooltip.bailian_window"), value = periodLabel(period.label) },
+    { key = noctalia.tr("tooltip.bailian_reset"), value = shortReset(period.reset_at) or noctalia.tr("status.never") },
+    { key = noctalia.tr("tooltip.updated"), value = state.updated_at or noctalia.tr("status.never") },
+  }
+  if state.error ~= nil then
+    tooltip[#tooltip + 1] = { key = noctalia.tr("tooltip.status"), value = tostring(state.error) }
+  end
+  barWidget.setTooltip(tooltip)
+end
+
 local function render()
   selected = providerId()
   local meta = registry.get(selected)
@@ -228,6 +315,8 @@ local function render()
     renderDeepSeek(meta, state)
   elseif selected == "ark" then
     renderArk(meta, state)
+  elseif selected == "bailian" then
+    renderBailian(meta, state)
   end
 end
 

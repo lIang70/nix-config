@@ -5,13 +5,17 @@
     "parse_failed": "Failed to parse the API response",
     "arkcli_missing": "arkcli is not installed or not on PATH",
     "spawn_failed": "Could not start arkcli",
-    "timeout": "arkcli timed out after 30 seconds"
+    "timeout": "arkcli timed out after 30 seconds",
+    "bl_missing": "bl is not installed or not on PATH",
+    "bl_spawn_failed": "Could not start bl",
+    "bl_timeout": "bl timed out after 30 seconds"
   },
   "period": {
     "5h": "5 hours",
     "session": "Session",
     "weekly": "Weekly",
-    "monthly": "Monthly"
+    "monthly": "Monthly",
+    "daily": "Daily"
   },
   "panel": {
     "title": "AI Usage",
@@ -24,7 +28,7 @@
     "copy_command": "Copy command",
     "deepseek": {
       "unconfigured": "DeepSeek key not set",
-      "unconfigured_desc": "Set it in the plugin settings or in ~/.config/noctalia/secrets/deepseek.",
+      "unconfigured_desc": "Set it in the plugin settings.",
       "low_balance": "Below the low-balance threshold",
       "wallet": "Wallet",
       "wallet_detail": "{total} total · {granted} granted · {topped} topped up"
@@ -35,6 +39,14 @@
       "no_plan": "No Ark plan data",
       "not_subscribed": "No active subscription",
       "resets": "Resets {time}"
+    },
+    "bailian": {
+      "not_installed": "The Bailian CLI (bl) is not installed",
+      "login_required": "Bailian console login required",
+      "no_data": "No Token Plan data",
+      "no_quota": "No percentage returned",
+      "unlimited": "No usage percentage reported; the plan may be unlimited. Verify in the Bailian console.",
+      "resets": "Resets {time}"
     }
   },
   "settings": {
@@ -44,7 +56,7 @@
     },
     "deepseek_api_key": {
       "label": "DeepSeek API key",
-      "description": "Optional. Leave empty to use ~/.config/noctalia/secrets/deepseek or DEEPSEEK_API_KEY."
+      "description": "Required for DeepSeek. Stored as a secret in Noctalia plugin settings."
     },
     "low_balance_threshold": {
       "label": "Low balance threshold",
@@ -89,7 +101,26 @@
       "description": "Select the provider to display and configure.",
       "option": {
         "deepseek": "DeepSeek",
-        "ark": "Volcengine Ark"
+        "ark": "Volcengine Ark",
+        "bailian": "Bailian Token Plan"
+      }
+    },
+    "enable_bailian": {
+      "label": "Enable Bailian Token Plan",
+      "description": "Run bl usage token-plan and allow it in the bar and panel."
+    },
+    "bl_path": {
+      "label": "bl path",
+      "description": "Optional absolute path. Empty uses bl from PATH."
+    },
+    "bailian_window": {
+      "label": "Bailian window",
+      "description": "Window shown in the bar. Worst picks the busiest period.",
+      "option": {
+        "worst": "Worst",
+        "5h": "5 hours",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
       }
     }
   },
@@ -116,7 +147,10 @@
     "install_arkcli": "npm install -g --prefix ~/.local @volcengine/ark-cli@latest",
     "ark_product": "Ark product",
     "ark_window": "Ark window",
-    "ark_reset": "Resets"
+    "ark_reset": "Resets",
+    "install_bl": "npm install -g --prefix ~/.local bailian-cli",
+    "bailian_window": "Token Plan window",
+    "bailian_reset": "Resets"
   },
   "widget": {
     "disabled": "Off",
@@ -126,6 +160,10 @@
       "no_key": "Set Key"
     },
     "ark": {
+      "login": "Login",
+      "no_plan": "No plan"
+    },
+    "bailian": {
       "login": "Login",
       "no_plan": "No plan"
     }

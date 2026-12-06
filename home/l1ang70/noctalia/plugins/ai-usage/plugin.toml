@@ -1,13 +1,13 @@
 id = "l1ang70/ai-usage"
 name = "AI Usage"
-version = "0.2.0"
+version = "0.3.0"
 plugin_api = 47
 author = "l1ang70"
 license = "MIT"
 icon = "chart-line"
 description = "Provider-aware AI usage monitor for the bar and panel."
 tags = ["bar", "panel", "ai", "utility", "indicator"]
-dependencies = ["arkcli", "xdg-open"]
+dependencies = ["arkcli", "bl", "xdg-open"]
 
 # ── Bar display ───────────────────────────────────────────────────────────────
 
@@ -20,11 +20,13 @@ default = "deepseek"
 options = [
   { value = "deepseek", label_key = "settings.provider.option.deepseek" },
   { value = "ark", label_key = "settings.provider.option.ark" },
+  { value = "bailian", label_key = "settings.provider.option.bailian" },
 ]
 
 [[setting]]
 key = "enable_deepseek"
 type = "bool"
+visible_when = { key = "provider", values = ["deepseek"] }
 label_key = "settings.enable_deepseek.label"
 description_key = "settings.enable_deepseek.description"
 default = true
@@ -51,6 +53,7 @@ max = 100000.0
 [[setting]]
 key = "enable_ark"
 type = "bool"
+visible_when = { key = "provider", values = ["ark"] }
 label_key = "settings.enable_ark.label"
 description_key = "settings.enable_ark.description"
 default = true
@@ -92,6 +95,37 @@ options = [
   { value = "session", label_key = "settings.ark_window.option.session" },
   { value = "weekly", label_key = "settings.ark_window.option.weekly" },
   { value = "monthly", label_key = "settings.ark_window.option.monthly" },
+]
+
+[[setting]]
+key = "enable_bailian"
+type = "bool"
+visible_when = { key = "provider", values = ["bailian"] }
+label_key = "settings.enable_bailian.label"
+description_key = "settings.enable_bailian.description"
+default = true
+
+[[setting]]
+key = "bl_path"
+type = "string"
+advanced = true
+visible_when = { key = "provider", values = ["bailian"] }
+label_key = "settings.bl_path.label"
+description_key = "settings.bl_path.description"
+default = ""
+
+[[setting]]
+key = "bailian_window"
+type = "select"
+visible_when = { key = "provider", values = ["bailian"] }
+label_key = "settings.bailian_window.label"
+description_key = "settings.bailian_window.description"
+default = "worst"
+options = [
+  { value = "worst", label_key = "settings.bailian_window.option.worst" },
+  { value = "5h", label_key = "settings.bailian_window.option.5h" },
+  { value = "weekly", label_key = "settings.bailian_window.option.weekly" },
+  { value = "monthly", label_key = "settings.bailian_window.option.monthly" },
 ]
 
 [[setting]]

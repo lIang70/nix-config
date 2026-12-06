@@ -9,6 +9,7 @@ poller that owns every network/CLI query.
 | --- | --- | --- |
 | DeepSeek | `GET https://api.deepseek.com/user/balance` | HTTP balance |
 | Volcengine Ark | `arkcli usage plan --format json` | CLI quota snapshot |
+| Bailian Token Plan | `bl usage token-plan --output json` | CLI quota snapshot |
 
 The provider list lives in `providers.luau`. Adding a provider means adding one
 registry entry and one fetch function in `service.luau`; the bar and panel read
@@ -45,14 +46,17 @@ own toggle.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `provider` | `deepseek` | `deepseek` or `ark`; also selects the configured fields |
+| `provider` | `deepseek` | `deepseek`, `ark`, or `bailian`; also selects the configured fields |
 | `enable_deepseek` | `true` | Poll DeepSeek and allow it in the UI |
-| `deepseek_api_key` | empty | Optional inline key |
+| `deepseek_api_key` | empty | DeepSeek key (secret setting) |
 | `low_balance_threshold` | `10.0` | Error color below this balance |
 | `enable_ark` | `true` | Poll `arkcli` and allow it in the UI |
 | `arkcli_path` | empty | Absolute path override |
 | `ark_product` | `auto` | `agent-plan`, `coding-plan`, team variants, or auto |
 | `ark_window` | `worst` | `5h`, `session`, `weekly`, `monthly`, or busiest |
+| `enable_bailian` | `true` | Poll `bl` and allow Bailian in the UI |
+| `bl_path` | empty | Absolute path override |
+| `bailian_window` | `worst` | `5h`, `weekly`, `monthly`, or busiest |
 | `refresh_minutes` | `5` | Poll interval |
 
 Clicking the capsule opens the panel at that provider. Right-clicking the
@@ -62,6 +66,7 @@ capsule refreshes all providers.
 
 - Noctalia plugin API 47+
 - `arkcli` for Ark: `npm install -g --prefix ~/.local @volcengine/ark-cli@latest`
+- `bl` for Bailian: `npm install -g --prefix ~/.local bailian-cli`
 - A DeepSeek API key for DeepSeek
 
 ## Ark login
@@ -77,15 +82,32 @@ arkcli usage plan
 The service looks for `arkcli` in `PATH`, then falls back to
 `~/.local/bin/arkcli`.
 
+## Bailian Token Plan login
+
+The Bailian CLI (`bl`) owns the console session; the plugin only runs
+`bl usage token-plan --output json` and never reads or stores a token.
+
+```bash
+npm install -g --prefix ~/.local bailian-cli
+bl auth login --oauth          # or: bl auth login --console
+bl auth status
+bl usage token-plan --output json
+```
+
+The service looks for `bl` (or `bailian`) in `PATH`, then falls back to
+`~/.local/bin/bl`. Set **bl path** if the binary lives elsewhere. A Token Plan
+API key is for model calls, not for this usage query; use the console/OAuth
+login.
+
 ## DeepSeek key
 
-The service tries, in order:
+Set the key in the plugin settings (`deepseek_api_key`, `secret = true`). It is
+stored in Noctalia's own settings and excluded by
+`noctalia config export --credentials omit`.
 
-1. **DeepSeek API key** in the plugin settings
-2. `~/.config/noctalia/secrets/deepseek` (recommended; `chmod 600`)
-3. `DEEPSEEK_API_KEY` in the Noctalia process environment
-
-The key never enters the Nix store.
+As a fallback for headless/service environments, the service also reads
+`DEEPSEEK_API_KEY` from the Noctalia process environment. The key never enters
+the Nix store.
 
 ## Development
 
@@ -109,5 +131,7 @@ journalctl --user -u noctalia -f
   internals.
 - Ark CodingPlan exposes percentages only; AgentPlan also includes absolute
   used/total values.
+- Bailian Token Plan exposes ratios and reset times only; missing windows mean
+  no data (possibly unlimited), not 0%.
 - The panel cannot write plugin settings; provider enable/config is done in the
   Noctalia settings window. Tabs only switch the displayed provider.

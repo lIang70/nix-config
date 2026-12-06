@@ -6,7 +6,7 @@
 
 local M = {}
 
-M.order = { "deepseek", "ark" }
+M.order = { "deepseek", "ark", "bailian" }
 
 M.providers = {
   deepseek = {
@@ -24,6 +24,14 @@ M.providers = {
     glyph = "brain",
     kind = "cli",
     enable_key = "enable_ark",
+  },
+  bailian = {
+    id = "bailian",
+    name = "Bailian Token Plan",
+    short_name = "Bailian",
+    glyph = "cloud",
+    kind = "cli",
+    enable_key = "enable_bailian",
   },
 }
 
