@@ -1,5 +1,5 @@
 {
-  description = "l1ang70's NixOS configuration - AOOSTAR MACO (R7 PRO 8845HS) + Hyprland";
+  description = "l1ang70's NixOS + Hyprland desktop, declaratively - flake, home-manager, Noctalia, Catppuccin Mocha";
 
   inputs = {
     # Switch this line to github:NixOS/nixpkgs/nixos-unstable to track unstable
@@ -73,7 +73,7 @@
         ];
       };
 
-      formatter.x86_64-linux = pkgs.nixfmt-rfc-style;
+      formatter.x86_64-linux = pkgs.nixfmt;
 
     };
 }
