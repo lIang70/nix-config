@@ -11,6 +11,9 @@ let
 
   # cc-switch 4.0.47 from the local source package; 26.11 still ships 3.16.5.
   ccSwitch = pkgs.callPackage ../../pkgs/cc-switch { };
+
+  # AI plan usage CLI, not packaged in nixpkgs; upstream maintains its own flake.
+  aiUsagebar = inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   imports = [
@@ -97,6 +100,8 @@ in
       # GUI provider switcher (replaces the old CLI). It owns ~/.cc-switch and
       # creates a fresh SQLite database on first launch.
       ccSwitch
+      # CLI for querying AI plan usage (DeepSeek, Claude, Codex, Bailian, ...).
+      aiUsagebar
       # shell
       fish
     ];
