@@ -1,13 +1,80 @@
 # nix-config
 
-l1ang70's NixOS configuration — AOOSTAR **MACO** (AMD R7 PRO 8845HS + Radeon 780M iGPU,
-16G DDR5-5600, 1TB NVMe) running **Hyprland**.
+A declarative **NixOS + Hyprland** desktop, expressed as one flake. The compositor, the
+desktop shell, the theming, the greeter, the lock screen, the input method, the terminal and
+the editor are all described in Nix and rebuilt with a single command — nothing is
+hand-installed into `~/.config` and nothing is re-done after a reboot.
+
+```bash
+nixos-rebuild switch --sudo --flake .#maco
+```
+
+The interesting half of this repo is the desktop: `modules/desktop/` on the system side
+(session, portals, audio, fonts, greeter, wallpaper) and `home/l1ang70/` on the user side
+(Hyprland's Lua config, Noctalia, fish, Ghostty, Neovim link). The host directory is only an
+assembly list, so the desktop is the part that carries over unchanged to another machine.
 
 Flake output: `nixosConfigurations.maco`, user `l1ang70`.
 
 ---
 
-## 1. Layered structure
+## 1. What you get
+
+| Piece           | Choice                              | Notes                                                                                              |
+| --------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Session         | **Hyprland** + UWSM/systemd         | Lua config in `home/l1ang70/hypr/hyprland.lua`; no `hyprland.conf` any more                        |
+| Shell           | **Noctalia**                        | bar + launcher + notifications + wallpaper + clipboard + session menu + lock screen in one process |
+| Theme           | **Catppuccin Mocha**                | GTK, icons, cursor, borders, Ghostty, greeter and lock screen share one palette                    |
+| Login           | greetd + ReGreet on cage            | same wallpaper and accent as the session                                                           |
+| Idle            | hypridle                            | 5 min → lock, 10 min → DPMS off; suspend is commented out (mini PC)                                |
+| Terminal        | Ghostty + fish + starship           | prompt and interactive setup ported from an older macOS dotfile set                                |
+| Editor          | Neovim                              | config cloned into `~/.config/nvim` at activation, so it stays editable                            |
+| Input           | fcitx5 + RIME (rime-ice), keyd      | CapsLock tap = `Ctrl+Space`, so the IME toggles the way it did on macOS                            |
+| Optional layers | `my.dev.enable`, `my.gaming.enable` | Rust + Docker, and Steam with declarative GE-Proton                                                |
+
+### Look & feel
+
+The pieces that make the desktop look deliberate rather than default:
+
+| What                       | Where                                                              | Notes                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Desktop shell              | Noctalia (`~/.config/noctalia/config.toml`, systemd user service)  | palette `builtin = "Catppuccin"`; replaces waybar/anyrun/mako/wofi/wlogout/hyprpaper/hyprlock                                 |
+| Wallpaper                  | `modules/desktop/wallpaper.nix` + Noctalia                         | pinned image at `/etc/wallpaper` (shared with the greeter); dropping `assets/wallpaper.jpg` overrides it without touching Nix |
+| GTK theme / icons / cursor | `home/l1ang70/default.nix`                                         | `catppuccin-gtk` (overridden from the default frappe/blue to **mocha**/blue), Papirus-Dark icons, Bibata cursors              |
+| Window look                | `hypr/hyprland.lua`                                                | `gaps_out 16`, `border_size 3`, gradient border, `blur size 10 passes 3`                                                      |
+| Login screen               | `modules/desktop/greeter.nix`                                      | ReGreet on cage: same wallpaper, Catppuccin theme, Maple Mono, Bibata cursor; `cageArgs = [ "-s" ]` keeps Ctrl+Alt+F* working |
+| Lock screen                | Noctalia (`noctalia msg session lock`, also hypridle's `lock_cmd`) | hyprlock and its PAM service are gone                                                                                         |
+
+Ghostty keeps its own Catppuccin Mocha theme (`programs.ghostty`), so terminal, bar,
+launcher and window borders all use the same palette. To change the accent colour, the
+places to touch are `[theme] builtin` in noctalia's `config.toml` (or a community palette),
+the `col.active_border` gradient in `hyprland.lua`, and `accents` in the `catppuccin-gtk`
+override.
+
+### Keybindings
+
+`SUPER` is the modifier; media and brightness keys are bound to `wpctl` / `playerctl` /
+`brightnessctl` directly.
+
+| Keys                        | Action                        | Keys                 | Action           |
+| --------------------------- | ----------------------------- | -------------------- | ---------------- |
+| `SUPER+T`                   | terminal (Ghostty)            | `SUPER+Q`            | close window     |
+| `ALT+SPACE`                 | Noctalia launcher             | `SUPER+SHIFT+Q`      | exit Hyprland    |
+| `SUPER+E` / `SUPER+SHIFT+E` | yazi / luciole (file manager) | `SUPER+B`            | btop             |
+| `SUPER+V` / `SUPER+P`       | toggle float / pseudo-tile    | `SUPER+J`            | toggle split     |
+| `SUPER+hjkl` or arrows      | focus                         | `SUPER+SHIFT+arrows` | move window      |
+| `SUPER+SHIFT+hjkl`          | preselect split side          | `SUPER+1…6`          | switch workspace |
+| `SUPER+SHIFT+1…6`           | move window to workspace      | `SUPER`+wheel        | cycle workspaces |
+| `SUPER+RETURN`              | fullscreen                    | `SUPER+SHIFT+RETURN` | maximize         |
+| `SUPER+C`                   | clipboard panel               | `SUPER+ESC`          | lock session     |
+| `SUPER+S` / `SUPER+A`       | screenshot region / screen    | `SUPER+SHIFT+ESC`    | session menu     |
+
+Windows are moved and resized with the mouse: `SUPER`+drag moves, `SUPER`+right-drag resizes.
+There is no `resizeactive` keybind on purpose.
+
+---
+
+## 2. Layered structure
 
 ```
 flake.nix                     # entry point: inputs + hostFacts + nixosConfigurations.maco
@@ -21,12 +88,13 @@ flake.nix                     # entry point: inputs + hostFacts + nixosConfigura
 │   │   ├── gpu/amd.nix       #     GPU stack, 32-bit Mesa, Vulkan tooling
 │   │   ├── network.nix       #     NetworkManager + firmware + NIC quirks
 │   │   └── bluetooth.nix
-│   ├── desktop/              #   hyprland session/portal, pipewire, fonts, flatpak
+│   ├── desktop/              #   hyprland session/portal, noctalia prereqs, pipewire,
+│   │                         #   fonts, flatpak, greeter, keyd, wallpaper
 │   └── profiles/             #   feature switches: my.dev.enable / my.gaming.enable
 ├── home/l1ang70/             # user layer (home-manager)
 │   ├── default.nix           #   user packages, fish, ghostty, noctalia config, nvim link
 │   ├── starship.toml         #   prompt config (ported from macOS)
-│   └── hypr/                 #   the Hyprland config itself + hypridle
+│   └── hypr/                 #   the Hyprland config itself (Lua) + hypridle
 └── assets/wallpaper.jpg      # desktop wallpaper (skipped automatically if missing)
 ```
 
@@ -44,32 +112,11 @@ Three meanings of "layered":
 
 **Adding a second machine** = create `hosts/<name>/default.nix`, add one
 `nixosConfigurations.<name>` entry in `flake.nix`, and reuse `modules/` and `home/`.
-No configuration has to be duplicated.
-
-### How hardware differences are expressed
-
-Three layers, in order of preference:
-
-1. **Assembly list** — `hosts/<name>/default.nix` imports exactly the capability modules
-   that board needs (`cpu/amd.nix`, `gpu/amd.nix`, `network.nix`, ...). Different hardware
-   means a different import list, never an `if` on hardware.
-2. **`hostFacts`** — plain data in `flake.nix` (`name`, `laptop`, `cpu`, `gpu`), handed to
-   every module through `specialArgs`. Use it for small differences:
-   `services.upower.enable = hostFacts.laptop;`. Available in home-manager modules too.
-3. **Capability modules** — one concern per file, each free to import its own
-   `nixos-hardware` profile (`inputs.nixos-hardware.nixosModules.common-cpu-amd`).
-
-What is deliberately *not* done: probing hardware at evaluation time
-(`builtins.readFile /sys/...`). It evaluates to whatever machine runs `nix flake check`
-(your CI runner!), breaks remote builds and binary-cache reuse. The committed
-`hardware-configuration.nix` is the only hardware snapshot, and it is generated once by
-`nixos-generate-config`. If you ever want finer-grained detection, use
-[`nixos-facter`](https://github.com/nix-community/nixos-facter)
-(`hardware.facter.reportPath = ./facter.json;`, already in nixpkgs).
+The desktop does not have to be duplicated.
 
 ---
 
-## 2. First-time installation
+## 3. First-time installation
 
 ### 1. Install a minimal system
 
@@ -94,7 +141,8 @@ sudo nixos-generate-config --show-hardware-config \
 
 > The committed `hosts/maco/hardware-configuration.nix` already contains the output for
 > this machine, so a fresh clone builds as-is. Regenerate it only after a hardware change
-> (new disk, different partition layout, ...).
+> (new disk, different partition layout, ...) — or replace `hosts/maco/` entirely when you
+> are installing on a different machine.
 
 ### 3. Clone the repo and build
 
@@ -122,33 +170,33 @@ greetd + ReGreet (cage) → pick the `Hyprland` session → `SUPER+T` opens a te
 
 ---
 
-## 3. Day-to-day commands
+## 4. Day-to-day commands
 
-| Goal | Command |
-|---|---|
-| Apply changes | `nixos-rebuild switch --sudo --flake .#maco` |
-| Build without switching | `nixos-rebuild build --flake .#maco` |
-| Roll back the system | `sudo nixos-rebuild switch --rollback` |
-| Upgrade inputs | `nix flake update` → rebuild |
-| Clean old generations | `sudo nix-collect-garbage --delete-older-than 14d` |
-| Look up options | <https://mynixos.com> or `nixos-option services.pipewire` |
+| Goal                    | Command                                                   |
+| ----------------------- | --------------------------------------------------------- |
+| Apply changes           | `nixos-rebuild switch --sudo --flake .#maco`              |
+| Build without switching | `nixos-rebuild build --flake .#maco`                      |
+| Roll back the system    | `sudo nixos-rebuild switch --rollback`                    |
+| Upgrade inputs          | `nix flake update` → rebuild                              |
+| Clean old generations   | `sudo nix-collect-garbage --delete-older-than 14d`        |
+| Look up options         | <https://mynixos.com> or `nixos-option services.pipewire` |
 
 A rollback only covers system generations — it **cannot** roll back your own flake, so
 `git commit` after every change.
 
 ---
 
-## 4. CI
+## 5. CI
 
 `.github/workflows/check.yml`, running on `ubuntu-latest` (x86_64-linux):
 
-| job | what it does | blocks merges |
-|---|---|---|
-| `hosts` | `nix eval --json --apply builtins.attrNames .#nixosConfigurations` → the matrix for `eval` | yes |
-| `eval <host>` | `nix flake check` (nixosConfigurations + module merging) → a separate eval of `toplevel.drvPath` | yes |
-| `format` | `nixfmt --check` | yes |
-| `lint` | `statix` / `deadnix` | yes |
-| `ci` | aggregate: fails unless every job above succeeded | yes (the only required check) |
+| job           | what it does                                                                                     | blocks merges                 |
+| ------------- | ------------------------------------------------------------------------------------------------ | ----------------------------- |
+| `hosts`       | `nix eval --json --apply builtins.attrNames .#nixosConfigurations` → the matrix for `eval`       | yes                           |
+| `eval <host>` | `nix flake check` (nixosConfigurations + module merging) → a separate eval of `toplevel.drvPath` | yes                           |
+| `format`      | `nixfmt --check`                                                                                 | yes                           |
+| `lint`        | `statix` / `deadnix`                                                                             | yes                           |
+| `ci`          | aggregate: fails unless every job above succeeded                                                | yes (the only required check) |
 
 Branch protection on `main` requires the single check `ci`, not individual job names: the
 `eval` matrix grows with every host in `flake.nix`, so a list of job names would go stale.
@@ -167,65 +215,24 @@ home-manager surface before the next rebuild does.
 
 ---
 
-## 5. Known quirks of this machine
-
-- **i226-V link drops**: `modules/hardware/network.nix` keeps a commented-out
-  `pcie_aspm=off` workaround.
-- **WiFi card model**: varies by production batch (MT7921/MT7922 or AX200/AX210). 26.11 ships
-  drivers for all of them, but confirm with `lspci -nn | grep -i net` first. The firmware
-  itself is not free, so `network.nix` sets `hardware.enableRedistributableFirmware`; without
-  it the card appears in `lspci` but `dmesg` complains about a missing `*.ucode`.
-- **WiFi link drops**: same PCIe power-management family as the i226-V issue. `network.nix`
-  keeps a commented-out `options iwlwifi power_save=0`.
-- **Top-mounted fingerprint reader (Windows Hello)**: Goodix devices are basically a dead
-  end on Linux; `fprintd` does not support them.
-- **Audio**: Phoenix/Hawk Point need `sof-firmware` (already enabled in
-  `desktop/audio.nix`). If the microphone or jack detection misbehaves, check
-  `dmesg | grep -i sof`.
-- **Input method**: fcitx5 + RIME, toggled with `SUPER+SPACE`. The very first login needs a
-  schema deployed once: pick one in the tray *Rime* menu (or `fcitx5-configtool` → *Rime*),
-  then restart the daemon with `systemctl --user restart fcitx5`.
-- **780M hardware decoding**: the `video`/`render` groups are mandatory (already set in
-  `core/users.nix`), otherwise browsers fall back to software decoding.
-- **Proton (Steam)**: Valve's Proton is switched on inside the Steam GUI (*Settings* →
-  *Compatibility* → "Enable Steam Play for all other titles"), per game under *Properties* →
-  *Compatibility*. GE-Proton is provided declaratively by
-  `programs.steam.extraCompatPackages` in `modules/profiles/gaming.nix`, so protonup-qt is not
-  needed; `nix flake update` bumps the GE version.
-- **`withUWSM = true`**: if it complains that the option does not exist, your nixpkgs does
-  not have it yet — drop that line.
-- **OCuLink eGPU**: advanced tinkering, do not start there.
-
----
-
-## 6. TODO
-
-- [x] Generate the real `hosts/maco/hardware-configuration.nix`
-- [x] Commit the generated `flake.lock` after the first `nixos-rebuild`
-- [x] Remove `continue-on-error: true` from the `format` job once CI is green
-- [x] Enable `hardware.enableRedistributableFirmware` so iwlwifi/mt7921e can load blobs
-- [ ] Confirm the WiFi model with `lspci -nn | grep -i net` once the machine runs
-- [x] Provide a wallpaper at `/etc/wallpaper` (pinned fetchurl; `assets/wallpaper.jpg` is an optional override)
-- [x] greetd + ReGreet instead of tuigreet, sharing the wallpaper/theme with the Noctalia lock screen
-- [ ] `git remote add origin <url>` and push
-
----
-
-## 7. Conventions
+## 6. Conventions
 
 - New features go into `modules/profiles/*.nix` as a `my.<x>.enable` switch; do not pile
   configuration into the host.
-- Machine-specific settings go under `modules/hardware/`; shared preferences go under
+- Desktop behaviour belongs in `modules/desktop/` (system side) or `home/l1ang70/` (user
+  side); machine-specific settings stay in `modules/hardware/`, shared preferences in
   `modules/core/`.
 - Never hand-edit `hardware-configuration.nix` (regenerating it overwrites your edits).
 - `flake.lock` must be committed.
 
----
-
-## 8. Localisation, shells and toolchains
+### Localisation, shells and toolchains
 
 - System locale is `en_US.UTF-8`; `LC_*` stay `zh_CN.UTF-8` so dates/numbers/paper sizes
   follow local conventions (`modules/core/locale.nix`).
+- **First login with RIME**: the input method needs a schema deployed once — pick one in the
+  tray _Rime_ menu (or `fcitx5-configtool` → _Rime_), then restart the daemon with
+  `systemctl --user restart fcitx5`. After that, a CapsLock tap (`Ctrl+Space`) switches
+  between English and 雾凇拼音.
 - Shell is **fish** (`modules/core/users.nix` + `home/l1ang70/default.nix`). The interactive
   setup and `starship.toml` were ported from the macOS dotfiles; Homebrew paths, Docker
   Desktop and OrbStack init are intentionally dropped, and `pyenv`/`fnm` are only wired up
@@ -241,28 +248,57 @@ home-manager surface before the next rebuild does.
   root-equivalent — that is the price of not prefixing every command with `sudo`.
   `docker-compose` is installed as a package, and `home/l1ang70/default.nix` also links it
   into `~/.docker/cli-plugins` so both `docker compose` and `docker-compose` work.
+- **Proton (Steam)**: Valve's Proton is switched on inside the Steam GUI (_Settings_ →
+  _Compatibility_ → "Enable Steam Play for all other titles"), per game under _Properties_ →
+  _Compatibility_. GE-Proton is provided declaratively by
+  `programs.steam.extraCompatPackages` in `modules/profiles/gaming.nix`, so protonup-qt is not
+  needed; `nix flake update` bumps the GE version.
+- **`withUWSM = true`**: if it complains that the option does not exist, your nixpkgs does
+  not have it yet — drop that line.
 
 ---
 
-## 9. Look & feel
+## 7. Hardware notes (read only if you are adapting this to your own machine)
 
-The desktop is themed around Catppuccin Mocha, and the pieces that make it look
-deliberate rather than default are:
+Nothing here is required to understand the desktop; it is the pile of machine-specific
+knowledge that `modules/hardware/` encodes, kept so it does not have to be rediscovered.
 
-| What | Where | Notes |
-|---|---|---|
-| Desktop shell | Noctalia (`~/.config/noctalia/config.toml`, systemd user service) | bar + launcher + notifications + wallpaper + clipboard + session menu + lock screen in one process; palette `builtin = "Catppuccin"`; replaces waybar/anyrun/mako/wofi/wlogout/hyprpaper/hyprlock |
-| Wallpaper | `modules/desktop/wallpaper.nix` + Noctalia | pinned image at `/etc/wallpaper` (shared with the greeter); dropping `assets/wallpaper.jpg` overrides it without touching Nix |
-| GTK theme / icons / cursor | `home/l1ang70/default.nix` | `catppuccin-gtk` (overridden from the default frappe/blue to **mocha**/blue), Papirus-Dark icons, Bibata cursors |
-| Launcher | Noctalia panel (`noctalia msg panel-toggle launcher`) | `ALT+SPACE`; also `SUPER+C` for the clipboard panel |
-| Notifications | Noctalia's daemon (`[notification] enable_daemon`) | mako and its config are gone |
-| Window look | `hypr/hyprland.lua` | `gaps_out 16`, `border_size 3`, gradient border, `blur size 10 passes 3` |
-| Wallpaper (single source) | `modules/desktop/wallpaper.nix` | pinned image exposed at `/etc/wallpaper`, so the greeter (running as `greeter`) can use it too |
-| Login screen | `modules/desktop/greeter.nix` | ReGreet on cage: same wallpaper, Catppuccin theme, Maple Mono, Bibata cursor; `cageArgs = [ "-s" ]` keeps Ctrl+Alt+F* working |
-| Lock screen | Noctalia (`noctalia msg session lock`, also hypridle's `lock_cmd`) | hyprlock and its PAM service are gone |
+### How hardware differences are expressed
 
-Ghostty keeps its own Catppuccin Mocha theme (`programs.ghostty`), so terminal, bar,
-launcher and window borders all use the same palette. To change the accent colour, the
-places to touch are `[theme] builtin` in noctalia's `config.toml` (or a community palette),
-the `col.active_border` gradient in `hyprland.nix`, and `accents` in the `catppuccin-gtk`
-override.
+Three layers, in order of preference:
+
+1. **Assembly list** — `hosts/<name>/default.nix` imports exactly the capability modules
+   that board needs (`cpu/amd.nix`, `gpu/amd.nix`, `network.nix`, ...). Different hardware
+   means a different import list, never an `if` on hardware.
+2. **`hostFacts`** — plain data in `flake.nix` (`name`, `laptop`, `cpu`, `gpu`), handed to
+   every module through `specialArgs`. Use it for small differences:
+   `services.upower.enable = hostFacts.laptop;`. Available in home-manager modules too.
+3. **Capability modules** — one concern per file, each free to import its own
+   `nixos-hardware` profile (`inputs.nixos-hardware.nixosModules.common-cpu-amd`).
+
+What is deliberately _not_ done: probing hardware at evaluation time
+(`builtins.readFile /sys/...`). It evaluates to whatever machine runs `nix flake check`
+(your CI runner!), breaks remote builds and binary-cache reuse. The committed
+`hardware-configuration.nix` is the only hardware snapshot, and it is generated once by
+`nixos-generate-config`. If you ever want finer-grained detection, use
+[`nixos-facter`](https://github.com/nix-community/nixos-facter)
+(`hardware.facter.reportPath = ./facter.json;`, already in nixpkgs).
+
+### Quirks of the reference machine
+
+- **i226-V link drops**: `modules/hardware/network.nix` keeps a commented-out
+  `pcie_aspm=off` workaround.
+- **WiFi card model**: varies by production batch (MT7921/MT7922 or AX200/AX210). 26.11 ships
+  drivers for all of them, but confirm with `lspci -nn | grep -i net` first. The firmware
+  itself is not free, so `network.nix` sets `hardware.enableRedistributableFirmware`; without
+  it the card appears in `lspci` but `dmesg` complains about a missing `*.ucode`.
+- **WiFi link drops**: same PCIe power-management family as the i226-V issue. `network.nix`
+  keeps a commented-out `options iwlwifi power_save=0`.
+- **Top-mounted fingerprint reader (Windows Hello)**: Goodix devices are basically a dead
+  end on Linux; `fprintd` does not support them.
+- **Audio**: Phoenix/Hawk Point need `sof-firmware` (already enabled in
+  `desktop/audio.nix`). If the microphone or jack detection misbehaves, check
+  `dmesg | grep -i sof`.
+- **780M hardware decoding**: the `video`/`render` groups are mandatory (already set in
+  `core/users.nix`), otherwise browsers fall back to software decoding.
+- **OCuLink eGPU**: advanced tinkering, do not start there.
