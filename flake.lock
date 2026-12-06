@@ -150,42 +150,7 @@
         "neovim-config": "neovim-config",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2",
-        "pi": "pi",
-        "ai-usagebar": "ai-usagebar"
-      }
-    },
-    "ai-usagebar": {
-      "inputs": {
-        "nixpkgs": "ai-usagebar/nixpkgs"
-      },
-      "locked": {
-        "lastModified": 1796395110,
-        "narHash": "sha256-JI7jcX/Z9bLCnx5Udvi/FspGSNoOVvsN71KhdUuRSJ0=",
-        "owner": "akitaonrails",
-        "repo": "ai-usagebar",
-        "rev": "080cd821e423adf38fe33e5c98453d0d259210b6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "akitaonrails",
-        "repo": "ai-usagebar",
-        "type": "github"
-      }
-    },
-    "ai-usagebar/nixpkgs": {
-      "locked": {
-        "lastModified": 1787323337,
-        "narHash": "sha256-PqomwlB2WugM9MC4tV1L2/yosMOfug3KBDjmqOqD1bU=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "6062ba1a1b8b6281b12533c9075a2dbeb38f7e49",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixpkgs-26.05-darwin",
-        "repo": "nixpkgs",
-        "type": "github"
+        "pi": "pi"
       }
     }
   },

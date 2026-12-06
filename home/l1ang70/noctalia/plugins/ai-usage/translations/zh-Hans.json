@@ -1,0 +1,133 @@
+{
+  "error": {
+    "invalid_key": "API 密钥无效或已过期（401）",
+    "no_wallet": "响应中没有可用的钱包",
+    "parse_failed": "无法解析 API 响应",
+    "arkcli_missing": "未安装 arkcli，或不在 PATH 中",
+    "spawn_failed": "无法启动 arkcli",
+    "timeout": "arkcli 超过 30 秒未响应"
+  },
+  "period": {
+    "5h": "5 小时",
+    "session": "会话",
+    "weekly": "每周",
+    "monthly": "每月"
+  },
+  "panel": {
+    "title": "AI 用量",
+    "disabled": "已停用",
+    "disabled_hint": "请在插件设置中启用该 Provider。状态栏一次只显示一个 Provider。",
+    "open_settings": "打开设置",
+    "refresh_tooltip": "立即刷新",
+    "settings_btn": "设置",
+    "updated": "更新于",
+    "copy_command": "复制命令",
+    "deepseek": {
+      "unconfigured": "未配置 DeepSeek 密钥",
+      "unconfigured_desc": "在插件设置中填写，或写入 ~/.config/noctalia/secrets/deepseek。",
+      "low_balance": "低于低余额阈值",
+      "wallet": "钱包",
+      "wallet_detail": "{total} 总额 · {granted} 赠送 · {topped} 充值"
+    },
+    "ark": {
+      "not_installed": "未安装 arkcli",
+      "login_required": "需要登录 ArkCLI",
+      "no_plan": "没有 Ark 套餐数据",
+      "not_subscribed": "没有生效中的订阅",
+      "resets": "{time} 重置"
+    }
+  },
+  "settings": {
+    "enable_deepseek": {
+      "label": "启用 DeepSeek",
+      "description": "查询 DeepSeek 余额，并允许在状态栏和面板中显示。"
+    },
+    "deepseek_api_key": {
+      "label": "DeepSeek API 密钥",
+      "description": "可选。留空则读取 ~/.config/noctalia/secrets/deepseek 或 DEEPSEEK_API_KEY。"
+    },
+    "low_balance_threshold": {
+      "label": "低余额阈值",
+      "description": "余额低于该值时，DeepSeek 胶囊用错误色显示。"
+    },
+    "enable_ark": {
+      "label": "启用火山 Ark",
+      "description": "执行 arkcli usage plan，并允许在状态栏和面板中显示。"
+    },
+    "arkcli_path": {
+      "label": "arkcli 路径",
+      "description": "可选的绝对路径。留空使用 PATH 中的 arkcli。"
+    },
+    "ark_product": {
+      "label": "Ark 产品",
+      "description": "要查询的套餐类型。自动会探测全部四种。",
+      "option": {
+        "auto": "自动",
+        "agent_plan": "Agent Plan",
+        "coding_plan": "Coding Plan",
+        "agent_plan_team": "Agent Plan 团队版",
+        "coding_plan_team": "Coding Plan 团队版"
+      }
+    },
+    "ark_window": {
+      "label": "Ark 窗口",
+      "description": "状态栏显示的窗口。最紧会选择占用最高的周期。",
+      "option": {
+        "worst": "最紧",
+        "5h": "5 小时",
+        "session": "会话",
+        "weekly": "每周",
+        "monthly": "每月"
+      }
+    },
+    "refresh_minutes": {
+      "label": "刷新间隔（分钟）",
+      "description": "所有已启用 Provider 的刷新频率。"
+    },
+    "provider": {
+      "label": "Provider",
+      "description": "选择要显示和配置的 Provider。",
+      "option": {
+        "deepseek": "DeepSeek",
+        "ark": "火山 Ark"
+      }
+    }
+  },
+  "status": {
+    "never": "从未",
+    "ok": "正常",
+    "stale": "数据过期",
+    "empty": "无数据",
+    "disabled": "已停用",
+    "loading": "加载中",
+    "low_balance": "余额偏低",
+    "unconfigured": "未配置",
+    "not_installed": "未安装",
+    "auth_required": "需要登录"
+  },
+  "tooltip": {
+    "action": "操作",
+    "provider": "Provider",
+    "balance": "余额",
+    "updated": "更新于",
+    "status": "状态",
+    "click_to_configure": "点击打开面板并配置",
+    "click_to_open": "点击打开面板",
+    "install_arkcli": "npm install -g --prefix ~/.local @volcengine/ark-cli@latest",
+    "ark_product": "Ark 产品",
+    "ark_window": "Ark 窗口",
+    "ark_reset": "重置时间"
+  },
+  "widget": {
+    "disabled": "已关",
+    "error": "错误",
+    "loading": "加载中...",
+    "deepseek": {
+      "no_key": "设置密钥"
+    },
+    "ark": {
+      "login": "登录",
+      "no_plan": "无套餐"
+    }
+  }
+}

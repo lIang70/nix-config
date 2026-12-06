@@ -1,0 +1,133 @@
+{
+  "error": {
+    "invalid_key": "Invalid or expired API key (401)",
+    "no_wallet": "No usable wallet in the response",
+    "parse_failed": "Failed to parse the API response",
+    "arkcli_missing": "arkcli is not installed or not on PATH",
+    "spawn_failed": "Could not start arkcli",
+    "timeout": "arkcli timed out after 30 seconds"
+  },
+  "period": {
+    "5h": "5 hours",
+    "session": "Session",
+    "weekly": "Weekly",
+    "monthly": "Monthly"
+  },
+  "panel": {
+    "title": "AI Usage",
+    "disabled": "Disabled",
+    "disabled_hint": "Enable this provider in the plugin settings. The bar can show one provider at a time.",
+    "open_settings": "Open Settings",
+    "refresh_tooltip": "Refresh now",
+    "settings_btn": "Settings",
+    "updated": "Updated",
+    "copy_command": "Copy command",
+    "deepseek": {
+      "unconfigured": "DeepSeek key not set",
+      "unconfigured_desc": "Set it in the plugin settings or in ~/.config/noctalia/secrets/deepseek.",
+      "low_balance": "Below the low-balance threshold",
+      "wallet": "Wallet",
+      "wallet_detail": "{total} total · {granted} granted · {topped} topped up"
+    },
+    "ark": {
+      "not_installed": "arkcli is not installed",
+      "login_required": "ArkCLI login required",
+      "no_plan": "No Ark plan data",
+      "not_subscribed": "No active subscription",
+      "resets": "Resets {time}"
+    }
+  },
+  "settings": {
+    "enable_deepseek": {
+      "label": "Enable DeepSeek",
+      "description": "Poll the DeepSeek balance endpoint and allow it in the bar and panel."
+    },
+    "deepseek_api_key": {
+      "label": "DeepSeek API key",
+      "description": "Optional. Leave empty to use ~/.config/noctalia/secrets/deepseek or DEEPSEEK_API_KEY."
+    },
+    "low_balance_threshold": {
+      "label": "Low balance threshold",
+      "description": "Show the DeepSeek capsule in the error color below this amount."
+    },
+    "enable_ark": {
+      "label": "Enable Volcengine Ark",
+      "description": "Run arkcli usage plan and allow it in the bar and panel."
+    },
+    "arkcli_path": {
+      "label": "arkcli path",
+      "description": "Optional absolute path. Empty uses arkcli from PATH."
+    },
+    "ark_product": {
+      "label": "Ark product",
+      "description": "Which subscription SKU to query. Auto probes all four.",
+      "option": {
+        "auto": "Auto",
+        "agent_plan": "Agent Plan",
+        "coding_plan": "Coding Plan",
+        "agent_plan_team": "Agent Plan Team",
+        "coding_plan_team": "Coding Plan Team"
+      }
+    },
+    "ark_window": {
+      "label": "Ark window",
+      "description": "Window shown in the bar. Worst picks the busiest period.",
+      "option": {
+        "worst": "Worst",
+        "5h": "5 hours",
+        "session": "Session",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      }
+    },
+    "refresh_minutes": {
+      "label": "Refresh interval (minutes)",
+      "description": "How often to refresh all enabled providers."
+    },
+    "provider": {
+      "label": "Provider",
+      "description": "Select the provider to display and configure.",
+      "option": {
+        "deepseek": "DeepSeek",
+        "ark": "Volcengine Ark"
+      }
+    }
+  },
+  "status": {
+    "never": "Never",
+    "ok": "OK",
+    "stale": "Stale",
+    "empty": "No data",
+    "disabled": "Disabled",
+    "loading": "Loading",
+    "low_balance": "Low balance",
+    "unconfigured": "Not configured",
+    "not_installed": "Not installed",
+    "auth_required": "Login required"
+  },
+  "tooltip": {
+    "action": "Action",
+    "provider": "Provider",
+    "balance": "Balance",
+    "updated": "Updated",
+    "status": "Status",
+    "click_to_configure": "Click to open the panel and configure",
+    "click_to_open": "Click to open the panel",
+    "install_arkcli": "npm install -g --prefix ~/.local @volcengine/ark-cli@latest",
+    "ark_product": "Ark product",
+    "ark_window": "Ark window",
+    "ark_reset": "Resets"
+  },
+  "widget": {
+    "disabled": "Off",
+    "error": "Error",
+    "loading": "Loading...",
+    "deepseek": {
+      "no_key": "Set Key"
+    },
+    "ark": {
+      "login": "Login",
+      "no_plan": "No plan"
+    }
+  }
+}

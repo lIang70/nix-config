@@ -12,8 +12,6 @@ let
   # cc-switch 4.0.47 from the local source package; 26.11 still ships 3.16.5.
   ccSwitch = pkgs.callPackage ../../pkgs/cc-switch { };
 
-  # AI plan usage CLI, not packaged in nixpkgs; upstream maintains its own flake.
-  aiUsagebar = inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   imports = [
@@ -100,8 +98,6 @@ in
       # GUI provider switcher (replaces the old CLI). It owns ~/.cc-switch and
       # creates a fresh SQLite database on first launch.
       ccSwitch
-      # CLI for querying AI plan usage (DeepSeek, Claude, Codex, Bailian, ...).
-      aiUsagebar
       # shell
       fish
     ];
@@ -174,6 +170,12 @@ in
       patch:
         __include: rime_ice_suggestion:/
     '';
+
+    # Local Noctalia plugin: DeepSeek balance + Volcengine Ark quota. The plugin
+    # reads its DeepSeek key from ~/.config/noctalia/secrets/deepseek (0600), so no
+    # secret is copied into the store. Edits require a Home Manager switch; remove
+    # the manual ~/.local/share copy when switching to this declarative path.
+    dataFile."noctalia/plugins/ai-usage".source = ./noctalia/plugins/ai-usage;
   };
 
   # GTK/Qt look: Catppuccin Mocha (matching the Noctalia bar and the Hyprland border),

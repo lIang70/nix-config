@@ -38,10 +38,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # AI plan usage monitor. Not in nixpkgs, but upstream ships a flake and its own
-    # Nix package. Keep upstream's pinned nixpkgs: following 26.11 made the build
-    # link against a missing `-lsqlite3`; upstream's 26.05 package builds cleanly.
-    ai-usagebar.url = "github:akitaonrails/ai-usagebar";
   };
 
   outputs =

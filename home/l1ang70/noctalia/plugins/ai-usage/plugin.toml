@@ -1,0 +1,130 @@
+id = "l1ang70/ai-usage"
+name = "AI Usage"
+version = "0.2.0"
+plugin_api = 47
+author = "l1ang70"
+license = "MIT"
+icon = "chart-line"
+description = "Provider-aware AI usage monitor for the bar and panel."
+tags = ["bar", "panel", "ai", "utility", "indicator"]
+dependencies = ["arkcli", "xdg-open"]
+
+# ── Bar display ───────────────────────────────────────────────────────────────
+
+[[setting]]
+key = "provider"
+type = "select"
+label_key = "settings.provider.label"
+description_key = "settings.provider.description"
+default = "deepseek"
+options = [
+  { value = "deepseek", label_key = "settings.provider.option.deepseek" },
+  { value = "ark", label_key = "settings.provider.option.ark" },
+]
+
+[[setting]]
+key = "enable_deepseek"
+type = "bool"
+label_key = "settings.enable_deepseek.label"
+description_key = "settings.enable_deepseek.description"
+default = true
+
+[[setting]]
+key = "deepseek_api_key"
+type = "string"
+secret = true
+visible_when = { key = "provider", values = ["deepseek"] }
+label_key = "settings.deepseek_api_key.label"
+description_key = "settings.deepseek_api_key.description"
+default = ""
+
+[[setting]]
+key = "low_balance_threshold"
+type = "double"
+visible_when = { key = "provider", values = ["deepseek"] }
+label_key = "settings.low_balance_threshold.label"
+description_key = "settings.low_balance_threshold.description"
+default = 10.0
+min = 0.0
+max = 100000.0
+
+[[setting]]
+key = "enable_ark"
+type = "bool"
+label_key = "settings.enable_ark.label"
+description_key = "settings.enable_ark.description"
+default = true
+
+[[setting]]
+key = "arkcli_path"
+type = "string"
+advanced = true
+visible_when = { key = "provider", values = ["ark"] }
+label_key = "settings.arkcli_path.label"
+description_key = "settings.arkcli_path.description"
+default = ""
+
+[[setting]]
+key = "ark_product"
+type = "select"
+visible_when = { key = "provider", values = ["ark"] }
+label_key = "settings.ark_product.label"
+description_key = "settings.ark_product.description"
+default = "auto"
+options = [
+  { value = "auto", label_key = "settings.ark_product.option.auto" },
+  { value = "agent-plan", label_key = "settings.ark_product.option.agent_plan" },
+  { value = "coding-plan", label_key = "settings.ark_product.option.coding_plan" },
+  { value = "agent-plan-team", label_key = "settings.ark_product.option.agent_plan_team" },
+  { value = "coding-plan-team", label_key = "settings.ark_product.option.coding_plan_team" },
+]
+
+[[setting]]
+key = "ark_window"
+type = "select"
+visible_when = { key = "provider", values = ["ark"] }
+label_key = "settings.ark_window.label"
+description_key = "settings.ark_window.description"
+default = "worst"
+options = [
+  { value = "worst", label_key = "settings.ark_window.option.worst" },
+  { value = "5h", label_key = "settings.ark_window.option.5h" },
+  { value = "session", label_key = "settings.ark_window.option.session" },
+  { value = "weekly", label_key = "settings.ark_window.option.weekly" },
+  { value = "monthly", label_key = "settings.ark_window.option.monthly" },
+]
+
+[[setting]]
+key = "refresh_minutes"
+type = "int"
+label_key = "settings.refresh_minutes.label"
+description_key = "settings.refresh_minutes.description"
+default = 5
+min = 1
+max = 120
+
+# ── Entries ───────────────────────────────────────────────────────────────────
+
+[[service]]
+id = "poller"
+entry = "service.luau"
+
+# One capsule. It picks its provider from `provider`; per-provider capsules
+# were deliberately retired so the bar stays compact.
+[[widget]]
+id = "bar"
+entry = "bar.luau"
+
+  [widget.actions]
+  right = "plugin l1ang70/ai-usage:poller all refresh"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 440
+height = "content"
+max_height = 720
+placement = "attached"
+position = "auto"
+open_near_click = true
+dismiss_on_outside_click = true
