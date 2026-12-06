@@ -178,32 +178,33 @@ in
     # so it cannot clobber rime-data), and the patch below pulls it in. RIME writes its
     # compiled dictionaries and userdb next to this file, which is why the directory is not
     # symlinked wholesale.
-    #
-    # Schema-specific patch. `default.custom.yaml` cannot change rime_ice's switches;
-    # `rime_ice.custom.yaml` does. Do NOT set `reset` for ascii_punct: a reset would
-    # force one state on every deploy and prevent the other state from surviving.
-    # `save_options` is what Rime uses to restore a state selected from the schema menu.
-    dataFile."fcitx5/rime/rime_ice.custom.yaml".text = ''
-      patch:
-        switcher/save_options:
-          - ascii_punct
-          - traditionalization
-          - emoji
-          - full_shape
-          - search_single_char
-    '';
+    dataFile = {
+      # Schema-specific patch. `default.custom.yaml` cannot change rime_ice's switches;
+      # `rime_ice.custom.yaml` does. Do NOT set `reset` for ascii_punct: a reset would
+      # force one state on every deploy and prevent the other state from surviving.
+      # `save_options` is what Rime uses to restore a state selected from the schema menu.
+      "fcitx5/rime/rime_ice.custom.yaml".text = ''
+        patch:
+          switcher/save_options:
+            - ascii_punct
+            - traditionalization
+            - emoji
+            - full_shape
+            - search_single_char
+      '';
 
-    dataFile."fcitx5/rime/default.custom.yaml".text = ''
-      patch:
-        __include: rime_ice_suggestion:/
-    '';
+      "fcitx5/rime/default.custom.yaml".text = ''
+        patch:
+          __include: rime_ice_suggestion:/
+      '';
 
-    # Local Noctalia plugin: DeepSeek balance, Volcengine Ark quota, Bailian
-    # Token Plan quota, and Kimi Code usage. The DeepSeek key is a secret
-    # setting stored in Noctalia's settings, so no secret is copied into the
-    # store. Edits require a Home Manager switch; remove the manual
-    # ~/.local/share copy when switching to this declarative path.
-    dataFile."noctalia/plugins/ai-usage".source = ./noctalia/plugins/ai-usage;
+      # Local Noctalia plugin: DeepSeek balance, Volcengine Ark quota, Bailian
+      # Token Plan quota, and Kimi Code usage. The DeepSeek key is a secret
+      # setting stored in Noctalia's settings, so no secret is copied into the
+      # store. Edits require a Home Manager switch; remove the manual
+      # ~/.local/share copy when switching to this declarative path.
+      "noctalia/plugins/ai-usage".source = ./noctalia/plugins/ai-usage;
+    };
   };
 
   # GTK/Qt look: Catppuccin Mocha (matching the Noctalia bar and the Hyprland border),
