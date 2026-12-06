@@ -4,6 +4,7 @@
 
 local registry = require("../core/registry.luau")
 local stateKeys = require("../core/state.luau")
+local capsule = require("./capsule.luau")
 
 local renderers = {
   deepseek = require("../providers/deepseek/bar.luau").render,
@@ -45,10 +46,14 @@ local function render()
 
   local state = snapshot()
   if type(state) ~= "table" then
-    barWidget.setGlyph("refresh")
-    barWidget.setText("…")
-    barWidget.setColor("on_surface_variant")
-    barWidget.setTooltip(baseTooltip(meta, noctalia.tr("status.loading")))
+    capsule.render({
+      meta = meta,
+      glyph = "refresh",
+      status = "loading",
+      text = "…",
+      tint = "on_surface_variant",
+      tooltip = baseTooltip(meta, noctalia.tr("status.loading")),
+    })
     return
   end
 

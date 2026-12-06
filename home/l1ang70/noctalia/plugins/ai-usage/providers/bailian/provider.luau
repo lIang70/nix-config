@@ -50,12 +50,16 @@ local function bailianArgs()
   return { bailianCommand(), "usage", "token-plan", "--output", "json" }
 end
 
+-- Suffixes follow `core/windows.luau`'s ranking table, so a custom plan window
+-- (3 months, 2 weeks) still stacks in the right order.
+local UNIT_SUFFIX = { Hour = "h", Day = "d", Week = "w", Month = "mo" }
+
 local function bailianWindowLabel(count, unit)
   if count == 1 and unit == "Month" then return "monthly" end
   if count == 1 and unit == "Week" then return "weekly" end
   if count == 1 and unit == "Day" then return "daily" end
   if count == 5 and unit == "Hour" then return "5h" end
-  return tostring(count) .. string.sub(unit, 1, 1):lower()
+  return tostring(count) .. (UNIT_SUFFIX[unit] or string.sub(unit, 1, 1):lower())
 end
 
 local function bailianResetText(value)

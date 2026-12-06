@@ -63,6 +63,30 @@
     }
   },
   "settings": {
+    "usage_display": {
+      "label": "Usage display",
+      "description": "Show consumed quota (used) or what is left (remaining) in the capsule and tooltips.",
+      "option": {
+        "used": "Used",
+        "remaining": "Remaining"
+      }
+    },
+    "extras": {
+      "label": "Capsule extras",
+      "description": "Show a reset countdown once a window passes 90%.",
+      "option": {
+        "countdown": "Countdown",
+        "none": "None"
+      }
+    },
+    "visualization": {
+      "label": "Capsule visualization",
+      "description": "Draw usage bars beside the percentage, or hide them.",
+      "option": {
+        "gauge": "Gauge",
+        "none": "None"
+      }
+    },
     "enable_deepseek": {
       "label": "Enable DeepSeek",
       "description": "Poll the DeepSeek balance endpoint and allow it in the bar and panel."
@@ -196,6 +220,7 @@
     "kimi_reset": "Resets"
   },
   "widget": {
+    "now": "now",
     "disabled": "Off",
     "error": "Error",
     "loading": "Loading...",

@@ -25,6 +25,42 @@ options = [
 ]
 
 [[setting]]
+key = "usage_display"
+type = "select"
+visible_when = { key = "provider", values = ["ark", "bailian", "kimi"] }
+label_key = "settings.usage_display.label"
+description_key = "settings.usage_display.description"
+default = "used"
+options = [
+  { value = "used", label_key = "settings.usage_display.option.used" },
+  { value = "remaining", label_key = "settings.usage_display.option.remaining" },
+]
+
+[[setting]]
+key = "extras"
+type = "select"
+visible_when = { key = "provider", values = ["ark", "bailian", "kimi"] }
+label_key = "settings.extras.label"
+description_key = "settings.extras.description"
+default = "countdown"
+options = [
+  { value = "countdown", label_key = "settings.extras.option.countdown" },
+  { value = "none", label_key = "settings.extras.option.none" },
+]
+
+[[setting]]
+key = "visualization"
+type = "select"
+visible_when = { key = "provider", values = ["ark", "bailian", "kimi"] }
+label_key = "settings.visualization.label"
+description_key = "settings.visualization.description"
+default = "gauge"
+options = [
+  { value = "gauge", label_key = "settings.visualization.option.gauge" },
+  { value = "none", label_key = "settings.visualization.option.none" },
+]
+
+[[setting]]
 key = "enable_deepseek"
 type = "bool"
 visible_when = { key = "provider", values = ["deepseek"] }

@@ -34,7 +34,7 @@ ai-usage/
 │   ├── store.luau        # provider snapshots and state publication
 │   ├── poller.luau       # scheduling and refresh lifecycle
 │   ├── format.luau       # shared text/color formatting
-│   └── windows.luau      # best/worst window selection
+│   └── windows.luau      # best/worst selection and shortest-first ranking
 ├── providers/
 │   ├── deepseek/{provider,bar,panel}.luau
 │   ├── ark/{provider,bar,panel}.luau
@@ -42,6 +42,7 @@ ai-usage/
 │   └── kimi/{provider,bar,panel}.luau
 └── ui/
     ├── common.luau       # reusable panel UI
+    ├── capsule.luau      # shared bar capsule tree (gauge, bars, countdown)
     ├── bar.luau          # provider selection and bar dispatch
     └── panel.luau        # panel shell and provider card dispatch
 ```
@@ -70,15 +71,43 @@ aiusage.providers.deepseek = {
 }
 ```
 
+## Bar capsule
+
+The capsule always draws a widget render tree (`barWidget.render`), so a
+horizontal and a vertical bar can show the same state:
+
+- a provider glyph, tinted `error` when the read itself failed;
+- a gauge for the shortest window (32×6), with a second, thinner bar (32×3)
+  stacked under it when the provider reports another window;
+- the busiest window’s percentage, plus a clock countdown once that window
+  passes 90%. At 100% the countdown replaces the percentage; the tooltip keeps
+  both. A quiet short window never hides a busier long one — only the bars
+  follow window length.
+
+Vertical bars swap the progress bars for a 6×14 mini gauge. Status-only states
+(disabled, not installed, login required, no plan, loading, error) keep their
+existing text, glyph and color, drawn as a glyph plus label. Window order comes
+from the plan labels (`5h`/`session`, `daily`, `weekly`, `monthly`, then `Nd`,
+`Nh`, `Nw` and `Nmo`), shortest first; Ark’s `items[].periods[]` are ranked the
+same way, and each tooltip row names its product.
+
 ## Settings
 
 **Provider** selects the only capsule’s provider and expands that provider’s
 configuration fields. Enable or disable each provider independently with its
 own toggle.
 
+Three settings apply to quota providers (`ark`, `bailian`, `kimi`) and stay
+hidden for DeepSeek’s balance-only capsule: `usage_display` switches the capsule
+and tooltips to remaining quota, `extras` turns the reset countdown off, and
+`visualization` hides the bars.
+
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `provider` | `deepseek` | `deepseek`, `ark`, `bailian`, or `kimi`; also selects the configured fields |
+| `usage_display` | `used` | `used` or `remaining`; flips the capsule reading and tooltips |
+| `extras` | `countdown` | `countdown` shows the reset countdown from 90% up, `none` disables it |
+| `visualization` | `gauge` | `gauge` draws the usage bars, `none` hides them |
 | `enable_deepseek` | `true` | Poll DeepSeek and allow it in the UI |
 | `deepseek_api_key` | empty | DeepSeek key (secret setting) |
 | `low_balance_threshold` | `10.0` | Error color below this balance |

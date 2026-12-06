@@ -50,8 +50,9 @@ local function kimiUrl()
   return "https://api.kimi.com/coding/v1/usages"
 end
 
--- Kimi's reset times are ISO-8601 UTC strings. Luau's os.time() interprets a
--- table as local time, so convert through the current UTC offset.
+-- Kimi's reset times are ISO-8601 UTC strings. Luau's os.time() reads a table
+-- as UTC, so that epoch is already correct; os.date() then formats it in local
+-- time, which is the wall-clock shape `format.duration()` expects.
 local function kimiResetText(value)
   if type(value) ~= "string" then return nil end
   local year, month, day, hour, minute, second = string.match(
@@ -60,7 +61,7 @@ local function kimiResetText(value)
   )
   if year == nil then return nil end
 
-  local utc = os.time({
+  local at = os.time({
     year = tonumber(year),
     month = tonumber(month),
     day = tonumber(day),
@@ -69,12 +70,9 @@ local function kimiResetText(value)
     sec = tonumber(second),
     isdst = false,
   })
-  if utc == nil then return nil end
+  if at == nil then return nil end
 
-  local localNow = os.time(os.date("*t"))
-  local utcNow = os.time(os.date("!*t"))
-  local offset = os.difftime(localNow, utcNow)
-  local ok, text = pcall(os.date, "%Y-%m-%d %H:%M", utc - offset)
+  local ok, text = pcall(os.date, "%Y-%m-%d %H:%M", at)
   if ok and text ~= nil then return text end
   return nil
 end

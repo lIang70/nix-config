@@ -63,6 +63,30 @@
     }
   },
   "settings": {
+    "usage_display": {
+      "label": "用量显示",
+      "description": "胶囊和提示中显示已用额度（已用）或剩余额度（剩余）。",
+      "option": {
+        "used": "已用",
+        "remaining": "剩余"
+      }
+    },
+    "extras": {
+      "label": "胶囊附加信息",
+      "description": "窗口用量超过 90% 时显示重置倒计时。",
+      "option": {
+        "countdown": "倒计时",
+        "none": "不显示"
+      }
+    },
+    "visualization": {
+      "label": "胶囊可视化",
+      "description": "在百分比旁绘制用量条，或隐藏。",
+      "option": {
+        "gauge": "用量条",
+        "none": "不显示"
+      }
+    },
     "enable_deepseek": {
       "label": "启用 DeepSeek",
       "description": "查询 DeepSeek 余额，并允许在状态栏和面板中显示。"
@@ -196,6 +220,7 @@
     "kimi_reset": "重置时间"
   },
   "widget": {
+    "now": "现在",
     "disabled": "已关",
     "error": "错误",
     "loading": "加载中...",
