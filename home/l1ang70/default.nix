@@ -1,5 +1,6 @@
 # User layer: dotfiles / user packages / the Hyprland configuration itself all live here
 {
+  lib,
   inputs,
   pkgs,
   ...
@@ -108,17 +109,43 @@ in
   home.file.".docker/cli-plugins/docker-compose".source =
     "${pkgs.docker-compose}/libexec/docker/cli-plugins/docker-compose";
 
-  # Neovim: the LazyVim configuration lives in its own repo (flake input neovim-config) and
-  # is linked in read-only. lazy.nvim still installs plugins at runtime into
-  # ~/.local/share/nvim, which stays writable; only `:Lazy update` cannot rewrite the
-  # committed lazy-lock.json.
+  # Neovim: the LazyVim configuration lives in its own repo and is cloned into
+  # ~/.config/nvim at activation time instead of being symlinked from the nix store.
   #
+  # Why not a store symlink: lazy.nvim and LazyVim write into the config directory at
+  # runtime (lazy-lock.json on every plugin install/update, lazyvim.json on `:LazyExtras`,
+  # plus any local plugin edits). A store path is read-only, so every install died with
+  #
+  #   lock.lua:14: /home/<user>/.config/nvim/lazy-lock.json: Read-only file system
+  #
+  # A real checkout is writable, which also means `:Lazy update` can be committed and
+  # pushed straight from ~/.config/nvim - no copy-back into this repo needed.
+  #
+  # The clone only happens when the directory is missing, so steady-state activations
+  # stay offline and never touch local commits. The cost of dropping the flake input is
+  # that flake.lock no longer pins the config: update it with `git -C ~/.config/nvim pull`.
+  home.activation.nvimConfigClone = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    nvimDir="$HOME/.config/nvim"
+
+    # Previous layout: the whole directory was a read-only store symlink. It is cleaned up
+    # by linkGeneration, but never leave a stale link behind a hand-written directory.
+    if [ -L "$nvimDir" ] && readlink "$nvimDir" | grep -q '^/nix/store/'; then
+      run rm -f "$nvimDir"
+    fi
+
+    if [ ! -e "$nvimDir" ]; then
+      _i 'Cloning neovim-config into %s' "$nvimDir"
+      if ! run ${pkgs.git}/bin/git clone --quiet https://github.com/lIang70/neovim-config "$nvimDir"; then
+        errorEcho "Cloning neovim-config failed; clone it manually into $nvimDir and re-run activation."
+        exit 1
+      fi
+    fi
+  '';
+
   # xdg.configFile / xdg.dataFile sit in one attribute set here, otherwise statix flags the
   # repeated top-level key.
   xdg = {
     configFile = {
-      "nvim".source = inputs.neovim-config;
-
       # fcitx5's input method list. Without this the profile is empty, so Ctrl+Space
       # (fcitx5's trigger) and the Noctalia bar's input-method pill (`fcitx5-remote -t`)
       # toggle between nothing and nothing, which is why it looked like "the keyboard

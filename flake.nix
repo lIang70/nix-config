@@ -18,13 +18,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # My Neovim setup (LazyVim, plain Lua). It is not a flake - just a config repo - so it
-    # is pulled in as a plain source tree and symlinked to ~/.config/nvim
-    neovim-config = {
-      url = "github:lIang70/neovim-config";
-      flake = false;
-    };
-
     # Luciole, the native Wayland file manager from the Noctalia project. Upstream ships
     # and maintains its own nix package (targeting nixpkgs-unstable), so it is consumed as a
     # flake input instead of being repackaged here.

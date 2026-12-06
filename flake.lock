@@ -39,22 +39,6 @@
         "type": "github"
       }
     },
-    "neovim-config": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1786019186,
-        "narHash": "sha256-yoUXpVSlQeZxTgmiXBfUYnifRaQWTFHVNaOoa216SaU=",
-        "owner": "lIang70",
-        "repo": "neovim-config",
-        "rev": "e6f85f541267212aa9649a2c8fe253ce2c0cd1c7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "lIang70",
-        "repo": "neovim-config",
-        "type": "github"
-      }
-    },
     "nixos-hardware": {
       "inputs": {
         "nixpkgs": [
@@ -147,7 +131,6 @@
       "inputs": {
         "home-manager": "home-manager",
         "luciole": "luciole",
-        "neovim-config": "neovim-config",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2",
         "pi": "pi"
