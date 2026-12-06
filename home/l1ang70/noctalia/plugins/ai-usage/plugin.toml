@@ -1,6 +1,6 @@
 id = "l1ang70/ai-usage"
 name = "AI Usage"
-version = "0.3.0"
+version = "0.4.0"
 plugin_api = 47
 author = "l1ang70"
 license = "MIT"
@@ -21,6 +21,7 @@ options = [
   { value = "deepseek", label_key = "settings.provider.option.deepseek" },
   { value = "ark", label_key = "settings.provider.option.ark" },
   { value = "bailian", label_key = "settings.provider.option.bailian" },
+  { value = "kimi", label_key = "settings.provider.option.kimi" },
 ]
 
 [[setting]]
@@ -126,6 +127,50 @@ options = [
   { value = "5h", label_key = "settings.bailian_window.option.5h" },
   { value = "weekly", label_key = "settings.bailian_window.option.weekly" },
   { value = "monthly", label_key = "settings.bailian_window.option.monthly" },
+]
+
+
+[[setting]]
+key = "enable_kimi"
+type = "bool"
+visible_when = { key = "provider", values = ["kimi"] }
+label_key = "settings.enable_kimi.label"
+description_key = "settings.enable_kimi.description"
+default = true
+
+[[setting]]
+key = "kimi_api_key"
+type = "string"
+secret = true
+visible_when = { key = "provider", values = ["kimi"] }
+label_key = "settings.kimi_api_key.label"
+description_key = "settings.kimi_api_key.description"
+default = ""
+
+[[setting]]
+key = "kimi_region"
+type = "select"
+visible_when = { key = "provider", values = ["kimi"] }
+label_key = "settings.kimi_region.label"
+description_key = "settings.kimi_region.description"
+default = "cn"
+options = [
+  { value = "cn", label_key = "settings.kimi_region.option.cn" },
+  { value = "global", label_key = "settings.kimi_region.option.global" },
+]
+
+[[setting]]
+key = "kimi_window"
+type = "select"
+visible_when = { key = "provider", values = ["kimi"] }
+label_key = "settings.kimi_window.label"
+description_key = "settings.kimi_window.description"
+default = "worst"
+options = [
+  { value = "worst", label_key = "settings.kimi_window.option.worst" },
+  { value = "5h", label_key = "settings.kimi_window.option.5h" },
+  { value = "weekly", label_key = "settings.kimi_window.option.weekly" },
+  { value = "monthly", label_key = "settings.kimi_window.option.monthly" },
 ]
 
 [[setting]]

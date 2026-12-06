@@ -171,11 +171,11 @@ in
         __include: rime_ice_suggestion:/
     '';
 
-    # Local Noctalia plugin: DeepSeek balance, Volcengine Ark quota, and Bailian
-    # Token Plan quota. The DeepSeek key is a secret plugin setting stored in
-    # Noctalia's settings, so no secret is copied into the store. Edits require a
-    # Home Manager switch; remove the manual ~/.local/share copy when switching to
-    # this declarative path.
+    # Local Noctalia plugin: DeepSeek balance, Volcengine Ark quota, Bailian
+    # Token Plan quota, and Kimi Code usage. The DeepSeek key is a secret
+    # setting stored in Noctalia's settings, so no secret is copied into the
+    # store. Edits require a Home Manager switch; remove the manual
+    # ~/.local/share copy when switching to this declarative path.
     dataFile."noctalia/plugins/ai-usage".source = ./noctalia/plugins/ai-usage;
   };
 

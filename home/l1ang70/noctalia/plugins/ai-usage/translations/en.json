@@ -8,7 +8,8 @@
     "timeout": "arkcli timed out after 30 seconds",
     "bl_missing": "bl is not installed or not on PATH",
     "bl_spawn_failed": "Could not start bl",
-    "bl_timeout": "bl timed out after 30 seconds"
+    "bl_timeout": "bl timed out after 30 seconds",
+    "kimi_auth": "Kimi Code key or region is invalid (401/403)"
   },
   "period": {
     "5h": "5 hours",
@@ -46,6 +47,18 @@
       "no_data": "No Token Plan data",
       "no_quota": "No percentage returned",
       "unlimited": "No usage percentage reported; the plan may be unlimited. Verify in the Bailian console.",
+      "resets": "Resets {time}"
+    },
+    "no_providers": "All providers are disabled",
+    "no_providers_hint": "Enable at least one provider in the plugin settings. Disabled providers are hidden from this panel.",
+    "kimi": {
+      "unconfigured": "Kimi Code key not set",
+      "unconfigured_desc": "Set a Kimi Code API key in settings. Use the sk-kimi-... key from the Kimi Code console, not the Open Platform key.",
+      "login_required": "Kimi Code authentication failed",
+      "key_hint": "Check the Kimi Code key and region. Keys from kimi.com and kimi.ai are not interchangeable.",
+      "no_data": "No Kimi Code usage data",
+      "no_quota": "No percentage returned",
+      "percent_only": "Kimi reports window percentages; absolute token allowances are not exposed.",
       "resets": "Resets {time}"
     }
   },
@@ -102,7 +115,8 @@
       "option": {
         "deepseek": "DeepSeek",
         "ark": "Volcengine Ark",
-        "bailian": "Bailian Token Plan"
+        "bailian": "Bailian Token Plan",
+        "kimi": "Kimi Code"
       }
     },
     "enable_bailian": {
@@ -115,6 +129,32 @@
     },
     "bailian_window": {
       "label": "Bailian window",
+      "description": "Window shown in the bar. Worst picks the busiest period.",
+      "option": {
+        "worst": "Worst",
+        "5h": "5 hours",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      }
+    },
+    "enable_kimi": {
+      "label": "Enable Kimi Code",
+      "description": "Poll the Kimi Code usage endpoint and allow it in the bar and panel."
+    },
+    "kimi_api_key": {
+      "label": "Kimi Code API key",
+      "description": "sk-kimi-... from the Kimi Code console. Not the Kimi Open Platform key."
+    },
+    "kimi_region": {
+      "label": "Kimi region",
+      "description": "Choose the site that issued the key.",
+      "option": {
+        "cn": "China (kimi.com)",
+        "global": "Global (kimi.ai)"
+      }
+    },
+    "kimi_window": {
+      "label": "Kimi window",
       "description": "Window shown in the bar. Worst picks the busiest period.",
       "option": {
         "worst": "Worst",
@@ -150,7 +190,10 @@
     "ark_reset": "Resets",
     "install_bl": "npm install -g --prefix ~/.local bailian-cli",
     "bailian_window": "Token Plan window",
-    "bailian_reset": "Resets"
+    "bailian_reset": "Resets",
+    "kimi_auth": "Check the Kimi Code key and region",
+    "kimi_window": "Kimi window",
+    "kimi_reset": "Resets"
   },
   "widget": {
     "disabled": "Off",
@@ -166,6 +209,11 @@
     "bailian": {
       "login": "Login",
       "no_plan": "No plan"
+    },
+    "kimi": {
+      "no_key": "Set Key",
+      "login": "Login",
+      "no_plan": "No data"
     }
   }
 }

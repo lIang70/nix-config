@@ -8,7 +8,8 @@
     "timeout": "arkcli 超过 30 秒未响应",
     "bl_missing": "未安装 bl，或不在 PATH 中",
     "bl_spawn_failed": "无法启动 bl",
-    "bl_timeout": "bl 超过 30 秒未响应"
+    "bl_timeout": "bl 超过 30 秒未响应",
+    "kimi_auth": "Kimi Code 密钥或区域无效（401/403）"
   },
   "period": {
     "5h": "5 小时",
@@ -46,6 +47,18 @@
       "no_data": "没有百炼 Token Plan 数据",
       "no_quota": "接口未返回百分比",
       "unlimited": "接口未返回配额使用比例，额度可能不限；请到百炼控制台确认。",
+      "resets": "{time} 重置"
+    },
+    "no_providers": "所有 Provider 都已停用",
+    "no_providers_hint": "请在插件设置中至少启用一个 Provider。已停用的 Provider 不会显示在面板中。",
+    "kimi": {
+      "unconfigured": "未配置 Kimi Code 密钥",
+      "unconfigured_desc": "在插件设置中填写 Kimi Code API Key。请使用 Kimi Code 控制台的 sk-kimi-...，不要使用开放平台 Key。",
+      "login_required": "Kimi Code 鉴权失败",
+      "key_hint": "请检查 Kimi Code Key 和区域。kimi.com 与 kimi.ai 的 Key 不通用。",
+      "no_data": "没有 Kimi Code 用量数据",
+      "no_quota": "接口未返回百分比",
+      "percent_only": "Kimi 只返回窗口百分比，不公开绝对 token 额度。",
       "resets": "{time} 重置"
     }
   },
@@ -102,7 +115,8 @@
       "option": {
         "deepseek": "DeepSeek",
         "ark": "火山 Ark",
-        "bailian": "百炼 Token Plan"
+        "bailian": "百炼 Token Plan",
+        "kimi": "Kimi Code"
       }
     },
     "enable_bailian": {
@@ -115,6 +129,32 @@
     },
     "bailian_window": {
       "label": "百炼窗口",
+      "description": "状态栏显示的窗口。最紧会选择占用最高的周期。",
+      "option": {
+        "worst": "最紧",
+        "5h": "5 小时",
+        "weekly": "每周",
+        "monthly": "每月"
+      }
+    },
+    "enable_kimi": {
+      "label": "启用 Kimi Code",
+      "description": "查询 Kimi Code 用量接口，并允许在状态栏和面板中显示。"
+    },
+    "kimi_api_key": {
+      "label": "Kimi Code API 密钥",
+      "description": "Kimi Code 控制台的 sk-kimi-...，不是 Kimi 开放平台 Key。"
+    },
+    "kimi_region": {
+      "label": "Kimi 区域",
+      "description": "选择签发 Key 的站点。",
+      "option": {
+        "cn": "中国站（kimi.com）",
+        "global": "国际站（kimi.ai）"
+      }
+    },
+    "kimi_window": {
+      "label": "Kimi 窗口",
       "description": "状态栏显示的窗口。最紧会选择占用最高的周期。",
       "option": {
         "worst": "最紧",
@@ -150,7 +190,10 @@
     "ark_reset": "重置时间",
     "install_bl": "npm install -g --prefix ~/.local bailian-cli",
     "bailian_window": "Token Plan 窗口",
-    "bailian_reset": "重置时间"
+    "bailian_reset": "重置时间",
+    "kimi_auth": "检查 Kimi Code Key 和区域",
+    "kimi_window": "Kimi 窗口",
+    "kimi_reset": "重置时间"
   },
   "widget": {
     "disabled": "已关",
@@ -166,6 +209,11 @@
     "bailian": {
       "login": "登录",
       "no_plan": "无套餐"
+    },
+    "kimi": {
+      "no_key": "设置 Key",
+      "login": "登录",
+      "no_plan": "无数据"
     }
   }
 }
