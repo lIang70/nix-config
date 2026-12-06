@@ -31,6 +31,7 @@
     ../../modules/desktop/proxy.nix
     ../../modules/desktop/greeter.nix
     ../../modules/desktop/shell.nix
+    ../../modules/desktop/gvfs.nix
     ../../modules/desktop/wallpaper.nix
 
     # ---- optional feature layer ----

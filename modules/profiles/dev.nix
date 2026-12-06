@@ -26,6 +26,9 @@
       clang-tools
       bear
       gdb
+      # Zig compiler for the LazyVim zig extra / zls / neotest-zig. zls itself
+      # comes from Mason; it still needs the compiler on PATH.
+      zig
       shellcheck # keeps shell scripts honest, including the ones in this repo
       # Rust: the complete nixpkgs toolchain, no rustup. rustc ships rustdoc and the
       # rust-gdb/rust-lldb helpers, rustfmt ships cargo-fmt, clippy ships clippy-driver and
@@ -79,6 +82,10 @@
       ripgrep
       fd
       fzf
+      # nvim integrations: Snacks picker history, safe deletes, Mermaid renders
+      sqlite
+      trash-cli
+      mermaid-cli
       tmux
       direnv
       nix-direnv
