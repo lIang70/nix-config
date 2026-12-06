@@ -30,6 +30,10 @@ local function windowHours(label)
   return nil
 end
 
+-- Public: the capsule and the panel turn a window label into a length so the
+-- pace helpers can compare usage against elapsed time.
+M.hours = windowHours
+
 -- Rows keep their source index so equal or unknown windows stay in provider
 -- order instead of shuffling between refreshes.
 local function sortRanked(rows)

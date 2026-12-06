@@ -82,7 +82,11 @@ horizontal and a vertical bar can show the same state:
 - the busiest window’s percentage, plus a clock countdown once that window
   passes 90%. At 100% the countdown replaces the percentage; the tooltip keeps
   both. A quiet short window never hides a busier long one — only the bars
-  follow window length.
+  follow window length;
+- optionally a pace arrow (`↑3` / `↓3`): percentage points the busiest window is
+  ahead of or behind the elapsed share of its window. It needs both a reset
+  stamp and a window label the ranker understands, so a plan whose window does
+  not match its label simply shows no arrow.
 
 Vertical bars swap the progress bars for a 6×14 mini gauge. Status-only states
 (disabled, not installed, login required, no plan, loading, error) keep their
@@ -99,14 +103,18 @@ own toggle.
 
 Three settings apply to quota providers (`ark`, `bailian`, `kimi`) and stay
 hidden for DeepSeek’s balance-only capsule: `usage_display` switches the capsule
-and tooltips to remaining quota, `extras` turns the reset countdown off, and
-`visualization` hides the bars.
+and tooltips to remaining quota, `extras` picks the countdown and/or pace extra,
+and `visualization` hides the bars.
+
+The panel prints the same pace as a sentence next to each window’s reset stamp
+(`12 pts ahead`, `8 pts behind`, `on track`), so the bar arrow never has to be
+hovered to make sense of it.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `provider` | `deepseek` | `deepseek`, `ark`, `bailian`, or `kimi`; also selects the configured fields |
 | `usage_display` | `used` | `used` or `remaining`; flips the capsule reading and tooltips |
-| `extras` | `countdown` | `countdown` shows the reset countdown from 90% up, `none` disables it |
+| `extras` | `countdown` | `countdown` shows the reset countdown from 90% up, `pace` shows the pace arrow instead, `both` shows both, `none` disables them |
 | `visualization` | `gauge` | `gauge` draws the usage bars, `none` hides them |
 | `enable_deepseek` | `true` | Poll DeepSeek and allow it in the UI |
 | `deepseek_api_key` | empty | DeepSeek key (secret setting) |

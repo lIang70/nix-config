@@ -5,6 +5,7 @@
 -- is the only place that decides between horizontal and vertical layouts.
 
 local format = require("../core/format.luau")
+local windows = require("../core/windows.luau")
 
 local M = {}
 
@@ -85,7 +86,9 @@ end
 
 -- options: { meta, glyph, status, tint, periods, text, tooltip }
 -- `periods` is shortest-first; only the first two are drawn. `text` carries
--- balance-style readings and status messages that have no window.
+-- balance-style readings and status messages that have no window. The
+-- `usage_display`, `extras` and `visualization` settings decide the reading,
+-- the countdown/pace extras and whether the bars are drawn.
 function M.render(options)
   local opts = options or {}
   local meta = opts.meta or {}
@@ -98,6 +101,8 @@ function M.render(options)
   local display = tostring(noctalia.getConfig("usage_display") or "used")
   local extras = tostring(noctalia.getConfig("extras") or "countdown")
   local visualization = tostring(noctalia.getConfig("visualization") or "gauge")
+  local showCountdown = extras == "countdown" or extras == "both"
+  local showPace = extras == "pace" or extras == "both"
 
   local periods = {}
   for _, period in ipairs(type(opts.periods) == "table" and opts.periods or {}) do
@@ -108,6 +113,7 @@ function M.render(options)
         shown = format.displayPercent(used, display),
         tint = tintFor(used, status),
         reset_at = period.reset_at,
+        label = period.label,
       }
     end
   end
@@ -128,7 +134,7 @@ function M.render(options)
     end
 
     local countdown = nil
-    if extras == "countdown" and primary.percent >= 90 then
+    if showCountdown and primary.percent >= 90 then
       countdown = format.duration(primary.reset_at)
     end
     -- An exhausted window has no useful percentage left; the countdown is the
@@ -142,6 +148,19 @@ function M.render(options)
     end
     if countdown ~= nil then
       nodes[#nodes + 1] = countdownNode(countdown, primary.percent >= 100 and "error" or "on_surface/0.8")
+    end
+    -- Pace is the reading against the clock, so it only means something when
+    -- the window length and its reset stamp line up (see format.elapsedPercent).
+    if showPace then
+      local delta = format.paceDelta(primary.percent, primary.reset_at, windows.hours(primary.label))
+      if delta ~= nil and delta ~= 0 then
+        local ahead = delta > 0
+        local color = ahead and "secondary" or "on_surface_variant"
+        nodes[#nodes + 1] = ui.row({ gap = 1, align = "center" }, {
+          ui.glyph({ name = ahead and "arrow-up" or "arrow-down", size = 10, color = color }),
+          ui.label({ text = tostring(math.abs(delta)), fontSize = 10, color = color, maxLines = 1 }),
+        })
+      end
     end
   elseif opts.text ~= nil and tostring(opts.text) ~= "" then
     nodes[#nodes + 1] = ui.label({ text = tostring(opts.text), color = tint, maxLines = 1 })

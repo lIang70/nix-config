@@ -97,14 +97,10 @@ function M.render(meta, state)
       end
 
       if period.reset_at ~= nil then
-        periodRow[#periodRow + 1] = ui.row({ gap = 4, align = "center" }, {
-          ui.glyph({ name = "clock", size = 9, color = "on_surface_variant" }),
-          ui.label({
-            text = noctalia.tr("panel.ark.resets", { time = format.shortReset(period.reset_at) }),
-            fontSize = 9,
-            color = "on_surface_variant",
-          }),
-        })
+        periodRow[#periodRow + 1] = common.resetRow(
+          period,
+          noctalia.tr("panel.ark.resets", { time = format.shortReset(period.reset_at) })
+        )
       end
 
       itemBody[#itemBody + 1] = ui.column({

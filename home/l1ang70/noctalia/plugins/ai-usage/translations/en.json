@@ -27,6 +27,9 @@
     "settings_btn": "Settings",
     "updated": "Updated",
     "copy_command": "Copy command",
+    "pace_ahead": "{points} pts ahead",
+    "pace_behind": "{points} pts behind",
+    "pace_on_track": "on track",
     "deepseek": {
       "unconfigured": "DeepSeek key not set",
       "unconfigured_desc": "Set it in the plugin settings.",
@@ -73,9 +76,11 @@
     },
     "extras": {
       "label": "Capsule extras",
-      "description": "Show a reset countdown once a window passes 90%.",
+      "description": "Show a reset countdown once a window passes 90%, the consumption pace (points ahead of or behind elapsed time), both, or neither.",
       "option": {
         "countdown": "Countdown",
+        "pace": "Pace",
+        "both": "Countdown + pace",
         "none": "None"
       }
     },

@@ -45,6 +45,8 @@ description_key = "settings.extras.description"
 default = "countdown"
 options = [
   { value = "countdown", label_key = "settings.extras.option.countdown" },
+  { value = "pace", label_key = "settings.extras.option.pace" },
+  { value = "both", label_key = "settings.extras.option.both" },
   { value = "none", label_key = "settings.extras.option.none" },
 ]
 

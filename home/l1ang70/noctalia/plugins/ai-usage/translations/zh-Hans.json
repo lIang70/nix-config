@@ -27,6 +27,9 @@
     "settings_btn": "设置",
     "updated": "更新于",
     "copy_command": "复制命令",
+    "pace_ahead": "超前 {points} 个百分点",
+    "pace_behind": "落后 {points} 个百分点",
+    "pace_on_track": "与时间线一致",
     "deepseek": {
       "unconfigured": "未配置 DeepSeek 密钥",
       "unconfigured_desc": "在插件设置中填写。",
@@ -73,9 +76,11 @@
     },
     "extras": {
       "label": "胶囊附加信息",
-      "description": "窗口用量超过 90% 时显示重置倒计时。",
+      "description": "窗口用量超过 90% 时显示重置倒计时、消费节奏（相对时间线超前/落后多少个百分点）、两者都显示，或都不显示。",
       "option": {
         "countdown": "倒计时",
+        "pace": "消费节奏",
+        "both": "倒计时 + 消费节奏",
         "none": "不显示"
       }
     },

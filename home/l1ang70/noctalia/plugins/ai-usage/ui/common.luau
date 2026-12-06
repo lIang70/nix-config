@@ -3,6 +3,7 @@
 -- passes provider snapshots in.
 
 local format = require("../core/format.luau")
+local windows = require("../core/windows.luau")
 
 local M = {}
 
@@ -65,6 +66,32 @@ function M.updatedRow(state)
       fontSize = 10,
       color = "on_surface_variant",
     }),
+  })
+end
+
+-- Consumption pace for one window: a positive delta means the quota is burning
+-- faster than the window elapses. nil when the stamp or the label cannot
+-- support the comparison, so the row falls back to the bare reset stamp.
+function M.paceText(period)
+  local delta = format.paceDelta(period.percent, period.reset_at, windows.hours(period.label))
+  if delta == nil then return nil, nil end
+  if delta == 0 then return tr("panel.pace_on_track"), "on_surface_variant" end
+  local key = delta > 0 and "panel.pace_ahead" or "panel.pace_behind"
+  return tr(key, { points = math.abs(delta) }), (delta > 0 and "secondary" or "on_surface_variant")
+end
+
+-- Reset stamp on the left, pace on the right: one line reads a window's timing
+-- without a second row of its own.
+function M.resetRow(period, text)
+  local stamp = ui.row({ gap = 4, align = "center" }, {
+    ui.glyph({ name = "clock", size = 9, color = "on_surface_variant" }),
+    ui.label({ text = text, fontSize = 9, color = "on_surface_variant" }),
+  })
+  local pace, color = M.paceText(period)
+  if pace == nil then return stamp end
+  return ui.row({ justify = "space_between", gap = 8, align = "center" }, {
+    stamp,
+    ui.label({ text = pace, fontSize = 9, color = color }),
   })
 end
 

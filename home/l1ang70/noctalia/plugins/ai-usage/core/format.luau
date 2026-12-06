@@ -64,9 +64,10 @@ function M.shortReset(value)
   return text
 end
 
--- Countdown from a reset stamp (`YYYY-MM-DD HH:MM`, what shortReset trims).
--- arkcli appends a zone offset; honour it so the hours do not drift.
-function M.duration(value)
+-- Reset stamps arrive as `YYYY-MM-DD HH:MM[:SS]` (what shortReset trims) and
+-- arkcli appends a zone offset. Returns an epoch both duration() and the pace
+-- helpers can subtract from os.time().
+local function parseStamp(value)
   if value == nil then return nil end
   local year, month, day, hour, minute, second, tail = string.match(
     tostring(value),
@@ -101,6 +102,14 @@ function M.duration(value)
     target = target - os.difftime(localNow, utcNow)
   end
 
+  return target
+end
+
+-- Countdown from a reset stamp.
+function M.duration(value)
+  local target = parseStamp(value)
+  if target == nil then return nil end
+
   local seconds = target - os.time()
   if seconds <= 0 then return noctalia.tr("widget.now") end
   local minutes = math.floor(seconds / 60)
@@ -110,6 +119,34 @@ function M.duration(value)
   if days > 0 then return string.format("%dd %dh", days, hours) end
   if hours > 0 then return string.format("%dh %dm", hours, rest) end
   return string.format("%dm", rest)
+end
+
+-- How much of a window has already elapsed, from its reset stamp and length.
+-- nil when the stamp sits outside the window: a stale reading or a label that
+-- does not match the plan would make any pace from it fiction.
+function M.elapsedPercent(value, spanHours)
+  local span = tonumber(spanHours)
+  if span == nil or span <= 0 then return nil end
+  local target = parseStamp(value)
+  if target == nil then return nil end
+
+  local spanSeconds = span * 3600
+  local left = target - os.time()
+  -- Calendar months run 28-31 days while the label says 30, so allow a ten per
+  -- cent overshoot before calling the label wrong for this window.
+  if left <= 0 or left > spanSeconds * 1.1 then return nil end
+  if left > spanSeconds then left = spanSeconds end
+  return (spanSeconds - left) / spanSeconds * 100
+end
+
+-- Consumption pace in percentage points: positive means the quota is burning
+-- ahead of the clock, negative means it is behind. Needs a reset stamp and a
+-- window length; callers print the arrow (bar) or the sentence (panel).
+function M.paceDelta(percent, value, spanHours)
+  local used = tonumber(percent)
+  local elapsed = M.elapsedPercent(value, spanHours)
+  if used == nil or elapsed == nil then return nil end
+  return math.floor(used - elapsed + 0.5)
 end
 
 function M.periodLabel(label)
