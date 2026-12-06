@@ -85,7 +85,7 @@ jobs:
         run: nix eval --raw .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel.drvPath
 
   format:
-    name: format (nixfmt-rfc-style)
+    name: format (nixfmt)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
