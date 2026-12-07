@@ -1,0 +1,28 @@
+/* Ghostty GTK tab bar (libadwaita AdwTabBar), slightly slimmer.
+ *
+ * Loaded via `gtk-custom-css` in default.nix. libadwaita's defaults:
+ *   tabbar .box     padding: 1px (top 0)
+ *   tabbar tabbox   min-height: 34px, padding: 6px top/bottom
+ *   tabbar tab      min-height: 26px, padding: 4px
+ *   tab close btn   min-width/height: 24px
+ * -> ~47px tall bar. The values below land at ~39px: the tab text and icon
+ * sizes are untouched, only the padding around them is trimmed.
+ *
+ * Nudge the height with the tabbox padding (2px per step):
+ *   smaller: padding-top/bottom 3px   larger: padding-top/bottom 5px
+ */
+tabbar tabbox {
+  min-height: 31px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+tabbar tab {
+  min-height: 24px;
+  padding: 3px 6px;
+}
+
+tabbar tab button.image-button {
+  min-width: 20px;
+  min-height: 20px;
+}

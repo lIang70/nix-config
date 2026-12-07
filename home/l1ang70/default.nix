@@ -323,6 +323,10 @@ in
         # Pure translucency, no blur: no compositor effect, so it costs almost nothing
         background-opacity = "0.92";
         shell-integration = "fish";
+        # Slightly slimmer GTK tab bar (~47px -> ~39px). There is no config key for
+        # the height: libadwaita's AdwTabBar hardcodes it, so the stylesheet next to
+        # this file overrides its padding. Delete this line to go back to the default.
+        gtk-custom-css = "${./ghostty-tab-bar.css}";
       };
     };
 
