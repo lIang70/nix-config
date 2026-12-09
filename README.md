@@ -60,7 +60,7 @@ override.
 | --------------------------- | ----------------------------- | -------------------- | ---------------- |
 | `SUPER+T`                   | terminal (Ghostty)            | `SUPER+Q`            | close window     |
 | `ALT+SPACE`                 | Noctalia launcher             | `SUPER+SHIFT+Q`      | exit Hyprland    |
-| `SUPER+E` / `SUPER+SHIFT+E` | yazi / luciole (file manager) | `SUPER+B`            | btop             |
+| `SUPER+E`                   | luciole (file manager)        | `SUPER+B`            | btop             |
 | `SUPER+V` / `SUPER+P`       | toggle float / pseudo-tile    | `SUPER+J`            | toggle split     |
 | `SUPER+hjkl` or arrows      | focus                         | `SUPER+SHIFT+arrows` | move window      |
 | `SUPER+SHIFT+hjkl`          | preselect split side          | `SUPER+1…6`          | switch workspace |

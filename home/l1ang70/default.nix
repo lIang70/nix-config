@@ -375,15 +375,6 @@ in
 
     bat.enable = true;
     eza.enable = true;
-
-    # yazi: TUI file manager, launched with SUPER+E in Ghostty. nixpkgs wraps it with the
-    # optional deps it wants for previews (ffmpeg-headless, poppler-utils, chafa, fd,
-    # ripgrep, fzf, zoxide, jq, _7zz, imagemagick), so nothing extra has to be listed.
-    # enableFishIntegration provides the `y` wrapper that cd's to the last visited folder.
-    yazi = {
-      enable = true;
-      enableFishIntegration = true;
-    };
   };
 
   # Noctalia: the desktop shell (bar, launcher, notifications, wallpaper, clipboard,

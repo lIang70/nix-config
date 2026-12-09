@@ -181,8 +181,7 @@ hl.bind(mod .. " + SHIFT + Q", hl.dsp.exit())
 hl.bind("ALT + SPACE", hl.dsp.exec_cmd(menu))
 
 -- file managers
-hl.bind(mod .. " + E", hl.dsp.exec_cmd(terminal .. " -e yazi"))
-hl.bind(mod .. " + SHIFT + E", hl.dsp.exec_cmd("luciole"))
+hl.bind(mod .. " + E", hl.dsp.exec_cmd("luciole"))
 
 -- resource monitor
 hl.bind(mod .. " + B", hl.dsp.exec_cmd(terminal .. " --title=btop -e btop"))
