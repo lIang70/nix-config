@@ -23,9 +23,10 @@
     # flake input instead of being repackaged here.
     luciole.url = "github:noctalia-dev/luciole";
 
-    # Pi coding agent. nixpkgs lags upstream releases: 26.11 ships 1.6.0 while upstream is
-    # on 1.8.0. Upstream maintains its own Nix package, so follow its `stable` branch and
-    # build it against this repo's nixpkgs instead of pulling a second copy.
+    # Pi coding agent. nixpkgs does not package it at all (checked 2026-12: no `pi`
+    # attribute in nixos-26.11, nixos-unstable or master), while upstream maintains its own
+    # Nix package. Follow its `stable` branch and build it against this repo's nixpkgs
+    # instead of pulling a second copy; `nix flake update pi` is the upgrade path.
     pi = {
       url = "github:earendil-works/pi/stable";
       inputs.nixpkgs.follows = "nixpkgs";

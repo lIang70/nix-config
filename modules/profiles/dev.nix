@@ -113,8 +113,8 @@
       upx
       sshpass
       # agent CLIs (pi is the one driven from this repo; drop the line if unused). Taken
-      # from the upstream flake, because nixpkgs 26.11 still ships 1.6.0 while upstream is on
-      # 1.8.0.
+      # from the upstream flake, because nixpkgs does not package pi at all. Bump it with
+      # `nix flake update pi`; `pi update self` cannot work against a read-only /nix/store.
       inputs.pi.packages.${pkgs.stdenv.hostPlatform.system}.pi
       # containers
       docker-compose
