@@ -153,8 +153,9 @@ local function bailianError(decoded)
     or string.find(lower, "credential", 1, true) ~= nil
     or string.find(lower, "session", 1, true) ~= nil
   if hint ~= "" then message = message .. " (" .. hint .. ")" end
-  if #message > 300 then message = string.sub(message, 1, 300) .. "..." end
-  return message, auth
+  local clipped = format.clipUtf8(message, 300)
+  if #clipped < #message then clipped = clipped .. "..." end
+  return clipped, auth
 end
 
 local function bailianFailure(store, status, detail, configured)
@@ -180,11 +181,13 @@ local function refresh(store)
   end
   if busy then return end
 
-  busy = true
   store.set(meta.id, {
     enabled = true,
     status = #current(store).windows == 0 and "loading" or current(store).status,
   })
+  -- Publish before marking the read in flight; a throw from the host's JSON
+  -- encode would otherwise leave `busy` stuck true for the whole session.
+  busy = true
 
   local started = noctalia.runAsync(bailianArgs(), function(result)
     busy = false
@@ -238,7 +241,8 @@ local function refresh(store)
       })
     else
       local detail = trim(stderr)
-      if #detail > 300 then detail = string.sub(detail, 1, 300) .. "..." end
+      local clipped = format.clipUtf8(detail, 300)
+      detail = #clipped < #detail and clipped .. "..." or clipped
       bailianFailure(
         store,
         #current(store).windows > 0 and "stale" or "error",

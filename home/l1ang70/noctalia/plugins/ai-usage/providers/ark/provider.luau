@@ -102,12 +102,14 @@ local function refresh(store)
   end
   if busy then return end
 
-  busy = true
   store.set(meta.id, {
     enabled = true,
     status = #current(store).items == 0 and "loading" or current(store).status,
   })
-
+  -- Mark the read in flight only after the publish: the host encodes state as
+  -- JSON and a throw from there used to leave `busy` set forever, so this
+  -- provider never polled again.
+  busy = true
   local started = noctalia.runAsync(arkArgs(), function(result)
     busy = false
 
@@ -147,7 +149,8 @@ local function refresh(store)
         })
       else
         local stderr = trim(tostring(result and result.stderr or ""))
-        if #stderr > 300 then stderr = string.sub(stderr, 1, 300) .. "..." end
+        local clipped = format.clipUtf8(stderr, 300)
+        stderr = #clipped < #stderr and clipped .. "..." or clipped
         arkFailure(
           store,
           #current(store).items > 0 and "stale" or "error",

@@ -9,7 +9,8 @@
     "bl_missing": "bl is not installed or not on PATH",
     "bl_spawn_failed": "Could not start bl",
     "bl_timeout": "bl timed out after 30 seconds",
-    "kimi_auth": "Kimi Code key or region is invalid (401/403)"
+    "kimi_auth": "Kimi Code key or region is invalid (401/403)",
+    "http_start_failed": "Could not start the HTTP request"
   },
   "period": {
     "5h": "5 hours",

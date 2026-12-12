@@ -9,7 +9,8 @@
     "bl_missing": "未安装 bl，或不在 PATH 中",
     "bl_spawn_failed": "无法启动 bl",
     "bl_timeout": "bl 超过 30 秒未响应",
-    "kimi_auth": "Kimi Code 密钥或区域无效（401/403）"
+    "kimi_auth": "Kimi Code 密钥或区域无效（401/403）",
+    "http_start_failed": "无法启动 HTTP 请求"
   },
   "period": {
     "5h": "5 小时",

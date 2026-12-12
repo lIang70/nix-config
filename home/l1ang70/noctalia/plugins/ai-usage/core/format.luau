@@ -23,6 +23,66 @@ local STATUS_COLOR = {
   loading = "on_surface_variant",
 }
 
+-- Lua strings are byte arrays, so `string.sub(text, 1, n)` can cut a
+-- multi-byte character in half. Noctalia serialises published state with
+-- nlohmann::json, which throws on invalid UTF-8 and unwinds through the plugin
+-- call, so a half character in a CLI stderr message used to abort a refresh.
+-- Clip on character boundaries and drop bytes that are not part of a valid
+-- sequence: arkcli/bl error text is translated, not sanitised.
+local function sequenceLength(byte)
+  if byte == nil then return 0 end
+  if byte < 0x80 then return 1 end
+  if byte >= 0xC2 and byte <= 0xDF then return 2 end
+  if byte >= 0xE0 and byte <= 0xEF then return 3 end
+  if byte >= 0xF0 and byte <= 0xF4 then return 4 end
+  return 0
+end
+
+-- Returns the codepoint of a well-formed sequence, or nil for an overlong
+-- encoding, a surrogate or an out-of-range value.
+local function decodeSequence(text, index, length)
+  local first = string.byte(text, index)
+  if length == 1 then return first end
+
+  local codepoint = first % (2 ^ (7 - length))
+  for offset = 1, length - 1 do
+    local byte = string.byte(text, index + offset)
+    if byte == nil or byte < 0x80 or byte > 0xBF then return nil end
+    codepoint = codepoint * 64 + (byte - 0x80)
+  end
+
+  if length == 2 and codepoint < 0x80 then return nil end
+  if length == 3 and codepoint < 0x800 then return nil end
+  if length == 4 and codepoint < 0x10000 then return nil end
+  if codepoint > 0x10FFFF then return nil end
+  if codepoint >= 0xD800 and codepoint <= 0xDFFF then return nil end
+  return codepoint
+end
+
+-- `max_bytes` counts bytes, matching how the providers size their CLI output;
+-- the cut itself lands on a character boundary.
+function M.clipUtf8(value, max_bytes)
+  local text = value ~= nil and tostring(value) or ""
+  local limit = tonumber(max_bytes) or #text
+  if limit < 0 then limit = 0 end
+
+  local out = {}
+  local used = 0
+  local index = 1
+  while index <= #text do
+    local length = sequenceLength(string.byte(text, index))
+    if length == 0 or decodeSequence(text, index, length) == nil then
+      index = index + 1
+    else
+      if used + length > limit then break end
+      out[#out + 1] = string.sub(text, index, index + length - 1)
+      used = used + length
+      index = index + length
+    end
+  end
+  return table.concat(out)
+end
+
 function M.money(value, currency)
   if value == nil then return "--" end
   local symbol = SYMBOLS[currency or ""] or ""

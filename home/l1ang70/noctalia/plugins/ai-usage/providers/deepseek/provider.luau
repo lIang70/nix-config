@@ -64,14 +64,16 @@ local function refresh(store)
     return
   end
 
-  busy = true
   store.set(meta.id, {
     enabled = true,
     configured = true,
     status = current(store).balance == nil and "loading" or current(store).status,
   })
+  -- Publish before marking the read in flight; a throw from the host's JSON
+  -- encode would otherwise leave `busy` stuck true for the whole session.
+  busy = true
 
-  noctalia.http({
+  local started = noctalia.http({
     url = "https://api.deepseek.com/user/balance",
     method = "GET",
     headers = {
@@ -140,6 +142,18 @@ local function refresh(store)
       updated_at = format.clock(),
     })
   end)
+
+  -- The host answers false (and never calls back) when it cannot start the
+  -- request, which would leave the capsule on "loading" forever.
+  if not started then
+    busy = false
+    store.set(meta.id, {
+      status = current(store).balance ~= nil and "stale" or "error",
+      enabled = true,
+      configured = true,
+      error = noctalia.tr("error.http_start_failed"),
+    })
+  end
 end
 
 return {

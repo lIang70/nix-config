@@ -3,6 +3,11 @@
 
 local registry = require("./registry.luau")
 local state = require("./state.luau")
+local format = require("./format.luau")
+
+-- Length cap for a published string; the providers clip CLI output to 300 bytes,
+-- this only catches anything that slips past them.
+local MAX_TEXT_BYTES = 512
 
 local snapshots = {}
 
@@ -22,6 +27,20 @@ for _, id in ipairs(registry.order) do
   snapshots[id] = snapshot
 end
 
+-- The host encodes this table to JSON when it publishes, and a single invalid
+-- byte anywhere in it fails the whole encode (one provider's stderr text then
+-- breaks every provider). Every string is therefore normalised here, not just
+-- at the call sites that build it.
+local function sanitize(value)
+  local kind = type(value)
+  if kind == "string" then return format.clipUtf8(value, MAX_TEXT_BYTES) end
+  if kind ~= "table" then return value end
+
+  local out = {}
+  for key, item in pairs(value) do out[sanitize(key)] = sanitize(item) end
+  return out
+end
+
 local function publish()
   local out = {}
   for _, id in ipairs(registry.order) do
@@ -31,7 +50,7 @@ local function publish()
     out[id] = item
   end
 
-  noctalia.state.set(state.PROVIDERS, out)
+  noctalia.state.set(state.PROVIDERS, sanitize(out))
   noctalia.state.set(state.ORDER, registry.order)
 end
 
