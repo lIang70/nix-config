@@ -208,9 +208,15 @@ in
       # Local Noctalia plugin: DeepSeek balance, Volcengine Ark quota, Bailian
       # Token Plan quota, and Kimi Code usage. The DeepSeek key is a secret
       # setting stored in Noctalia's settings, so no secret is copied into the
-      # store. Edits require a Home Manager switch; remove the manual
-      # ~/.local/share copy when switching to this declarative path.
-      "noctalia/plugins/ai-usage".source = ./noctalia/plugins/ai-usage;
+      # store. Edits require a Home Manager switch; to iterate without one, the
+      # plugin README suggests
+      # `ln -sfn "$PWD" ~/.local/share/noctalia/plugins/ai-usage`, and `force`
+      # lets activation put the store copy back instead of failing the whole
+      # switch with "Existing file ... would be clobbered".
+      "noctalia/plugins/ai-usage" = {
+        source = ./noctalia/plugins/ai-usage;
+        force = true;
+      };
     };
   };
 
