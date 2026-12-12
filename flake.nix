@@ -23,6 +23,14 @@
     # flake input instead of being repackaged here.
     luciole.url = "github:noctalia-dev/luciole";
 
+    # Second nixpkgs pin, used only for packages 26.11 never backports. Right now that is
+    # the three ArtCraft office apps (deckcraft 0.18.1 -> 0.20.0, gridcraft 0.19.1 ->
+    # 0.20.0, wordcraft 0.18.1 -> 0.19.1); home/l1ang70/default.nix reads them through
+    # `craftPkgs`. It deliberately does not follow `nixpkgs` - the newer recipe is the
+    # point. Both sides come from cache.nixos.org, so this costs a download, not a
+    # rebuild. `nix flake update nixpkgs-unstable` is the upgrade path.
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+
     # Pi coding agent. nixpkgs does not package it at all (checked 2026-12: no `pi`
     # attribute in nixos-26.11, nixos-unstable or master), while upstream maintains its own
     # Nix package. Follow its `stable` branch and build it against this repo's nixpkgs
