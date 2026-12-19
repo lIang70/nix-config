@@ -34,11 +34,12 @@ hl.config({
     gaps_out = 16,
     border_size = 3,
     col = {
+      -- Catppuccin Mocha mauve -> blue; surface2 for inactive.
       active_border = {
-        colors = { "rgba(33ccffee)", "rgba(00ff99ee)" },
+        colors = { "rgba(cba6f7ee)", "rgba(89b4faee)" },
         angle = 45,
       },
-      inactive_border = "rgba(595959aa)",
+      inactive_border = "rgba(585b70aa)",
     },
     layout = "dwindle",
     resize_on_border = true,

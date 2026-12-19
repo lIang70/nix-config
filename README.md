@@ -38,7 +38,7 @@ The pieces that make the desktop look deliberate rather than default:
 
 | What                       | Where                                                              | Notes                                                                                                                         |
 | -------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Desktop shell              | Noctalia (`~/.config/noctalia/config.toml`, systemd user service)  | palette `builtin = "Catppuccin"`; replaces waybar/anyrun/mako/wofi/wlogout/hyprpaper/hyprlock                                 |
+| Desktop shell              | Noctalia (`~/.config/noctalia/config.toml`, systemd user service)  | palette `builtin = "Catppuccin"`; templates drive luciole / btop; replaces waybar/anyrun/mako/wofi/wlogout/hyprpaper/hyprlock       |
 | Wallpaper                  | `modules/desktop/wallpaper.nix` + Noctalia                         | pinned image at `/etc/wallpaper` (shared with the greeter); dropping `assets/wallpaper.jpg` overrides it without touching Nix |
 | GTK theme / icons / cursor | `home/l1ang70/default.nix`                                         | `catppuccin-gtk` (overridden from the default frappe/blue to **mocha**/blue), Papirus-Dark icons, Bibata cursors              |
 | Window look                | `hypr/hyprland.lua`                                                | `gaps_out 16`, `border_size 3`, gradient border, `blur size 10 passes 3`                                                      |

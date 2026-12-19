@@ -370,49 +370,59 @@ in
 
   # Noctalia: the desktop shell (bar, launcher, notifications, wallpaper, clipboard,
   # session menu, lock screen). It replaced waybar/anyrun/mako/wofi/wlogout/hyprpaper.
-  # theme.builtin = "Catppuccin" keeps the palette identical to the terminal and GTK theme.
-  xdg.configFile."noctalia/config.toml".text = ''
-    [shell]
-    time_format = "{:%H:%M}"
-    date_format = "%a %d %b"
+  # The Catppuccin Mocha palette drives the shell and the app templates (luciole, btop);
+  # Ghostty, GTK and the Hyprland borders are pinned to the same palette.
+  xdg.configFile = {
+    "noctalia/config.toml".text = ''
+      [shell]
+      time_format = "{:%H:%M}"
+      date_format = "%a %d %b"
 
-    [theme]
-    mode = "dark"
-    source = "builtin"
-    builtin = "Catppuccin"
+      [theme]
+      mode = "dark"
+      source = "builtin"
+      builtin = "Catppuccin"
 
-    [wallpaper]
-    enabled = true
-    fill_mode = "crop"
+      [theme.templates]
+      enable_builtin_templates = true
+      builtin_ids = [ "luciole", "btop" ]
 
-    [wallpaper.default]
-    path = "/etc/wallpaper"
+      [wallpaper]
+      enabled = true
+      fill_mode = "crop"
 
-    [notification]
-    enable_daemon = true
-    show_app_name = true
-    show_actions = true
-    # default is 360 px, which truncates diagnostic messages; 480 is near the maximum
-    width = 480
-    keep_dismissed_in_history = true
-    history_retention_hours = 72
+      [wallpaper.default]
+      path = "/etc/wallpaper"
 
-    [lockscreen]
-    fingerprint = false
+      [notification]
+      enable_daemon = true
+      show_app_name = true
+      show_actions = true
+      # default is 360 px, which truncates diagnostic messages; 480 is near the maximum
+      width = 480
+      keep_dismissed_in_history = true
+      history_retention_hours = 72
 
-    [bar.main]
-    position = "top"
-    thickness = 34
-    radius = 12
-    margin_ends = 180
-    margin_edge = 8
-    padding = 12
-    widget_spacing = 6
-    capsule = true
-    start = [ "launcher", "wallpaper", "workspaces" ]
-    center = [ "clock" ]
-    end = [ "media", "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "control-center", "session" ]
-  '';
+      [lockscreen]
+      fingerprint = false
+
+      [bar.main]
+      position = "top"
+      thickness = 34
+      background_opacity = 0.0
+      compositor_blur = true
+      shadow = false
+      radius = 12
+      margin_ends = 180
+      margin_edge = 8
+      padding = 12
+      widget_spacing = 6
+      capsule = true
+      start = [ "launcher", "wallpaper", "workspaces" ]
+      center = [ "clock" ]
+      end = [ "media", "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "control-center", "session" ]
+    '';
+  };
 
   # Kept manual instead of using HM's programs.noctalia module: the unit is bound to
   # hyprland-session.target, so it starts after the compositor.
