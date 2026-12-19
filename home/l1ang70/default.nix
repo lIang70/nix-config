@@ -198,9 +198,8 @@ in
       run install -D -m 644 ${./bat-config} "$batCfg"
     fi
 
-    # Keep lazygit's selected line on the terminal default background so Ghostty's
-    # transparency shows through; Noctalia only replaces gui.theme, leaving these
-    # darkTheme/lightTheme overrides intact.
+    # Noctalia's lazygit template owns gui.theme; keep the file writable and free
+    # of darkTheme/lightTheme overrides so the palette's selected-line highlight applies.
     if [ ! -e "$HOME/.config/lazygit/config.yml" ]; then
       run install -D -m 644 ${./lazygit-config.yml} "$HOME/.config/lazygit/config.yml"
     fi
@@ -503,6 +502,89 @@ in
       start = [ "launcher", "wallpaper", "workspaces" ]
       center = [ "clock" ]
       end = [ "media", "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "control-center", "session" ]
+
+      # Glyph-inspired desktop dashboard: dot-matrix clock, date, greeting and calendar.
+      # Positions assume a 1920x1080 output.
+      [desktop_widgets]
+      enabled = true
+      schema_version = 2
+      widget_order = [ "glyph_clock", "glyph_date", "glyph_greeting", "glyph_calendar" ]
+
+      [desktop_widgets.grid]
+      visible = true
+      cell_size = 16
+      major_interval = 4
+
+      [desktop_widgets.widget.glyph_clock]
+      type = "clock"
+      cx = 360.0
+      cy = 230.0
+      box_width = 640.0
+      box_height = 170.0
+      rotation = 0.0
+
+      [desktop_widgets.widget.glyph_clock.settings]
+      clock_style = "digital"
+      format = "{:%H:%M}"
+      font_family = "Doto"
+      color = "on_surface"
+      shadow = true
+      center_text = true
+      background = false
+
+      [desktop_widgets.widget.glyph_date]
+      type = "clock"
+      cx = 360.0
+      cy = 340.0
+      box_width = 620.0
+      box_height = 30.0
+      rotation = 0.0
+
+      [desktop_widgets.widget.glyph_date.settings]
+      clock_style = "digital"
+      format = "{:%A · %d %B}"
+      font_family = "Space Mono"
+      color = "on_surface_variant"
+      shadow = true
+      center_text = true
+      background = false
+
+      [desktop_widgets.widget.glyph_greeting]
+      type = "label"
+      cx = 360.0
+      cy = 470.0
+      box_width = 620.0
+      box_height = 120.0
+      rotation = 0.0
+
+      [desktop_widgets.widget.glyph_greeting.settings]
+      title = "Good afternoon,"
+      description = "nothing."
+      font_family = "Space Grotesk"
+      color = "on_surface"
+      opacity = 1.0
+      shadow = true
+      background = false
+
+      [desktop_widgets.widget.glyph_calendar]
+      type = "calendar"
+      cx = 1620.0
+      cy = 230.0
+      box_width = 430.0
+      box_height = 270.0
+      rotation = 0.0
+
+      [desktop_widgets.widget.glyph_calendar.settings]
+      font_family = "Space Mono"
+      show_events = true
+      show_week_numbers = false
+      show_events_location = false
+      background = true
+      background_color = "surface_container"
+      background_opacity = 0.86
+      background_radius = 24.0
+      background_padding = 18.0
+
     '';
   };
 

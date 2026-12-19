@@ -2,10 +2,28 @@
   pkgs,
   ...
 }:
+let
+  # Display fonts from the Glyph rice (SIL OFL 1.1): Doto for dot-matrix numbers,
+  # Space Grotesk / Space Mono for the desktop dashboard widgets.
+  glyphFonts = pkgs.stdenvNoCC.mkDerivation {
+    pname = "glyph-fonts";
+    version = "1.0";
+    src = ../../assets/fonts/glyph;
+    dontBuild = true;
+    installPhase = ''
+      runHook preInstall
+      install -d $out/share/fonts/truetype $out/share/doc/glyph-fonts
+      install -m 644 *.ttf *.otf $out/share/fonts/truetype/
+      install -m 644 OFL.txt $out/share/doc/glyph-fonts/
+      runHook postInstall
+    '';
+  };
+in
 {
   fonts = {
     enableDefaultPackages = true;
     packages = with pkgs; [
+      glyphFonts
       # The typeface the whole system is styled around: Maple Mono with Nerd Font icons
       # and Chinese glyphs, so terminal, UI and CJK text share one font.
       # Not in nixpkgs as a single attr: maple-mono.NF-CN is the "Maple Mono NF CN" variant.

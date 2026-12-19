@@ -1,7 +1,3 @@
-gui:
-  darkTheme:
-    selectedLineBgColor:
-      - default
-  lightTheme:
-    selectedLineBgColor:
-      - default
+# Intentionally empty: Noctalia's lazygit template owns gui.theme and keeps it
+# in sync with the active palette. Do not override selectedLineBgColor here,
+# otherwise the selected row loses its highlight background.
