@@ -149,61 +149,39 @@ in
     fi
   '';
 
-  # xdg.configFile / xdg.dataFile sit in one attribute set here, otherwise statix flags the
-  # repeated top-level key.
+  # WowType and fcitx5 write runtime settings under ~/.config/fcitx5 and user data under
+  # ~/.local/share/wowtype. Those must stay normal, user-writable directories - do not manage
+  # files there with xdg.configFile/xdg.dataFile. The fcitx5 profile lives in
+  # /etc/xdg/fcitx5/profile (modules/core/locale.nix) as a system default instead.
+  #
+  # Also drop Rime's leftover config/dictionary: it was replaced by WowType and its old
+  # userdb/custom phrases are intentionally not migrated.
+  home.activation.wowtypeWritableDirs = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    fcitxDir="$HOME/.config/fcitx5"
+
+    # Previous layout: ~/.config/fcitx5/profile was a read-only Home Manager store symlink.
+    # Remove it so fcitx5/WowType can create a writable user profile if they ever need to.
+    if [ -L "$fcitxDir/profile" ]; then
+      run rm -f "$fcitxDir/profile"
+    fi
+
+    if [ -d "$HOME/.local/share/fcitx5/rime" ]; then
+      run rm -rf "$HOME/.local/share/fcitx5/rime"
+    fi
+
+    run mkdir -p "$fcitxDir/conf" "$HOME/.config/wowtype" "$HOME/.local/share/wowtype"
+    run chmod u+rwx "$fcitxDir" "$fcitxDir/conf" "$HOME/.config/wowtype" "$HOME/.local/share/wowtype"
+  '';
+
+  # xdg.dataFile stays in its own attribute set (statix flags repeated top-level keys).
+  # Local user data written by addons is not managed here.
   xdg = {
-    configFile = {
-      # fcitx5's input method list. Without this the profile is empty, so Ctrl+Space
-      # (fcitx5's trigger) and the Noctalia bar's input-method pill (`fcitx5-remote -t`)
-      # toggle between nothing and nothing, which is why it looked like "the keyboard
-      # does not respond".
-      # Rime has to be *in* the group
-      # for it to be switchable at all. fcitx5 rewrites this file when you edit IMEs in
-      # configtool, so change the list here instead - the file is a read-only store symlink
-      # on purpose.
-      "fcitx5/profile".text = ''
-        [Groups/0]
-        Name=Default
-        Default Layout=us
-        DefaultIM=rime
-
-        [Groups/0/Items/0]
-        Name=keyboard-us
-        Layout=
-
-        [Groups/0/Items/1]
-        Name=rime
-        Layout=
-
-        [GroupOrder]
-        0=Default
-      '';
-    };
-
-    # Rime user data. This is what opts into 雾凇拼音: nixpkgs ships rime-ice as
-    # rime_ice_suggestion.yaml in the shared data dir (the upstream default.yaml is renamed
-    # so it cannot clobber rime-data), and the patch below pulls it in. RIME writes its
-    # compiled dictionaries and userdb next to this file, which is why the directory is not
-    # symlinked wholesale.
     dataFile = {
-      # Schema-specific patch. `default.custom.yaml` cannot change rime_ice's switches;
-      # `rime_ice.custom.yaml` does. Do NOT set `reset` for ascii_punct: a reset would
-      # force one state on every deploy and prevent the other state from surviving.
-      # `save_options` is what Rime uses to restore a state selected from the schema menu.
-      "fcitx5/rime/rime_ice.custom.yaml".text = ''
-        patch:
-          switcher/save_options:
-            - ascii_punct
-            - traditionalization
-            - emoji
-            - full_shape
-            - search_single_char
-      '';
-
-      "fcitx5/rime/default.custom.yaml".text = ''
-        patch:
-          __include: rime_ice_suggestion:/
-      '';
+      # Rounded, shadowed variants of WowType's fcitx5 Classic UI theme. Upstream's
+      # classicui theme is intentionally square and opaque (only its GNOME Shell panel
+      # gets rounded corners); these add an RGBA 9-slice panel for Hyprland/Wayland.
+      "fcitx5/themes/wowtype-rounded".source = ./fcitx5/themes/wowtype-rounded;
+      "fcitx5/themes/wowtype-rounded-dark".source = ./fcitx5/themes/wowtype-rounded-dark;
 
       # Local Noctalia plugin: DeepSeek balance, Volcengine Ark quota, Bailian
       # Token Plan quota, and Kimi Code usage. The DeepSeek key is a secret

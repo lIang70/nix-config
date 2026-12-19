@@ -150,7 +150,28 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-unstable": "nixpkgs-unstable",
-        "pi": "pi"
+        "pi": "pi",
+        "wowtype": "wowtype"
+      }
+    },
+    "wowtype": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797288644,
+        "narHash": "sha256-K4le+8awmqFMm7WolVnwMlusyQr1JcT7OC96YJUA3kY=",
+        "owner": "Gloridust",
+        "repo": "WowType",
+        "rev": "de0aa92619f48c1554c863f4f54fbba7308b5b28",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Gloridust",
+        "repo": "WowType",
+        "type": "github"
       }
     }
   },

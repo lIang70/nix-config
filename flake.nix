@@ -40,6 +40,19 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # WowType: fcitx5 pinyin input method with a WeChat-style engine, bundled rime-ice
+    # data, language models and its own settings GUI. Upstream maintains a flake package;
+    # build it against this repo's nixpkgs so the addon matches the system fcitx5 ABI.
+    # Track main instead of `release` for now: as of v0.7.18 the release branch's
+    # nix/package.nix still pins the 2026.11.11.8 lexicon, while main has the follow-up
+    # 2026.12.04.8 data update merged right after the tag. Point this back to
+    # `github:Gloridust/WowType/release` once a newer tag includes it. `nix flake update
+    # wowtype` is the upgrade path; NixOS only shows an update notice, it never self-installs.
+    wowtype = {
+      url = "github:Gloridust/WowType";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs =
