@@ -415,6 +415,10 @@ in
       time_format = "{:%H:%M}"
       date_format = "%a %d %b"
 
+      [shell.screen_corners]
+      enabled = true
+      size = 32
+
       [theme]
       mode = "dark"
       source = "builtin"

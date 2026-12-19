@@ -30,8 +30,8 @@ hl.env("NIXOS_OZONE_WL", "1")
 
 hl.config({
   general = {
-    gaps_in = 5,
-    gaps_out = 16,
+    gaps_in = 2,
+    gaps_out = 6,
     border_size = 3,
     col = {
       -- Catppuccin Mocha mauve -> blue; surface2 for inactive.
