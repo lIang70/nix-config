@@ -1,0 +1,7 @@
+gui:
+  darkTheme:
+    selectedLineBgColor:
+      - default
+  lightTheme:
+    selectedLineBgColor:
+      - default

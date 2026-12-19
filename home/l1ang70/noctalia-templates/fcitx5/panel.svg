@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+  <rect x="3" y="4.5" width="74" height="73" rx="11" ry="11" fill="#000000" fill-opacity="0.35"/>
+  <rect x="4" y="4" width="72" height="72" rx="10" ry="10" fill="{{colors.surface_container.default.hex}}" stroke="{{colors.outline_variant.default.hex}}" stroke-width="1"/>
+</svg>

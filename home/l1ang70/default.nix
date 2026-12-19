@@ -173,6 +173,39 @@ in
     run chmod u+rwx "$fcitxDir" "$fcitxDir/conf" "$HOME/.config/wowtype" "$HOME/.local/share/wowtype"
   '';
 
+  # Noctalia templates rewrite these files whenever the palette changes, so they must be
+  # ordinary writable user files rather than Home Manager store symlinks. Seed the base
+  # contents from the repo on first use; use install instead of link so later local edits
+  # (and the palette blocks Noctalia adds) survive a rebuild.
+  home.activation.noctaliaWritableConfigs = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    starshipCfg="$HOME/.config/starship.toml"
+    if [ -L "$starshipCfg" ] && readlink "$starshipCfg" | grep -q '^/nix/store/'; then
+      run rm -f "$starshipCfg"
+    fi
+    if [ ! -e "$starshipCfg" ]; then
+      run install -D -m 644 ${./starship.toml} "$starshipCfg"
+    fi
+
+    if [ ! -e "$HOME/.config/fastfetch/config.jsonc" ]; then
+      run install -D -m 644 ${./fastfetch.jsonc} "$HOME/.config/fastfetch/config.jsonc"
+    fi
+
+    batCfg="$HOME/.config/bat/config"
+    if [ -L "$batCfg" ] && readlink "$batCfg" | grep -q '^/nix/store/'; then
+      run rm -f "$batCfg"
+    fi
+    if [ ! -e "$batCfg" ]; then
+      run install -D -m 644 ${./bat-config} "$batCfg"
+    fi
+
+    # Keep lazygit's selected line on the terminal default background so Ghostty's
+    # transparency shows through; Noctalia only replaces gui.theme, leaving these
+    # darkTheme/lightTheme overrides intact.
+    if [ ! -e "$HOME/.config/lazygit/config.yml" ]; then
+      run install -D -m 644 ${./lazygit-config.yml} "$HOME/.config/lazygit/config.yml"
+    fi
+  '';
+
   # xdg.dataFile stays in its own attribute set (statix flags repeated top-level keys).
   # Local user data written by addons is not managed here.
   xdg = {
@@ -289,6 +322,11 @@ in
         if type -q fnm
             fnm env --use-on-cd | source
         end
+
+        # fzf colours generated from Noctalia's palette (fzf template).
+        if test -f "$HOME/.config/fzf/themes/noctalia.fish"
+            source "$HOME/.config/fzf/themes/noctalia.fish"
+        end
       '';
     };
 
@@ -321,11 +359,10 @@ in
       };
     };
 
-    # Prompt: config comes from starship.toml next to this file (ported from macOS)
-    starship = {
-      enable = true;
-      settings = builtins.fromTOML (builtins.readFile ./starship.toml);
-    };
+    # Prompt: starship.toml next to this file is the base config. It is seeded into a
+    # writable ~/.config/starship.toml by activation so Noctalia's starship template can
+    # inject the active-palette block (see noctaliaWritableConfigs above).
+    starship.enable = true;
 
     # ---------- git ----------
     git = {
@@ -370,8 +407,8 @@ in
 
   # Noctalia: the desktop shell (bar, launcher, notifications, wallpaper, clipboard,
   # session menu, lock screen). It replaced waybar/anyrun/mako/wofi/wlogout/hyprpaper.
-  # The Catppuccin Mocha palette drives the shell and the app templates (luciole, btop);
-  # Ghostty, GTK and the Hyprland borders are pinned to the same palette.
+  # The active Catppuccin Mocha palette drives the shell, app templates and the custom
+  # rounded fcitx5 theme; Ghostty, GTK and the Hyprland borders are pinned to match.
   xdg.configFile = {
     "noctalia/config.toml".text = ''
       [shell]
@@ -386,6 +423,47 @@ in
       [theme.templates]
       enable_builtin_templates = true
       builtin_ids = [ "luciole", "btop" ]
+      enable_community_templates = true
+      community_ids = [ "lazyvim", "fastfetch", "lazygit", "starship", "bat", "eza", "fzf", "obs" ]
+
+      # Keep the rounded, shadowed Classic UI candidate window and drive its colours from
+      # the active palette with user templates instead of the square community fcitx5 theme.
+      [theme.templates.user.fcitx5-rounded-panel]
+      input_path = "${./noctalia-templates/fcitx5/panel.svg}"
+      output_path = "$XDG_DATA_HOME/fcitx5/themes/noctalia-rounded/panel.svg"
+      index = 1
+
+      [theme.templates.user.fcitx5-rounded-highlight]
+      input_path = "${./noctalia-templates/fcitx5/highlight.svg}"
+      output_path = "$XDG_DATA_HOME/fcitx5/themes/noctalia-rounded/highlight.svg"
+      index = 2
+
+      [theme.templates.user.fcitx5-rounded-prev]
+      input_path = "${./noctalia-templates/fcitx5/prev.svg}"
+      output_path = "$XDG_DATA_HOME/fcitx5/themes/noctalia-rounded/prev.svg"
+      index = 3
+
+      [theme.templates.user.fcitx5-rounded-next]
+      input_path = "${./noctalia-templates/fcitx5/next.svg}"
+      output_path = "$XDG_DATA_HOME/fcitx5/themes/noctalia-rounded/next.svg"
+      index = 4
+
+      [theme.templates.user.fcitx5-rounded-arrow]
+      input_path = "${./noctalia-templates/fcitx5/arrow.svg}"
+      output_path = "$XDG_DATA_HOME/fcitx5/themes/noctalia-rounded/arrow.svg"
+      index = 5
+
+      [theme.templates.user.fcitx5-rounded-radio]
+      input_path = "${./noctalia-templates/fcitx5/radio.svg}"
+      output_path = "$XDG_DATA_HOME/fcitx5/themes/noctalia-rounded/radio.svg"
+      index = 6
+
+      [theme.templates.user.fcitx5-rounded-theme]
+      input_path = "${./noctalia-templates/fcitx5/theme.conf}"
+      output_path = "$XDG_DATA_HOME/fcitx5/themes/noctalia-rounded/theme.conf"
+      post_hook = "bash ${./noctalia-templates/fcitx5/apply.sh}"
+      index = 10
+      hook_async = false
 
       [wallpaper]
       enabled = true
