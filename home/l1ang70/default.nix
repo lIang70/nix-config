@@ -411,7 +411,7 @@ in
       thickness = 34
       background_opacity = 0.0
       compositor_blur = true
-      shadow = false
+      shadow = true
       radius = 12
       margin_ends = 180
       margin_edge = 8
