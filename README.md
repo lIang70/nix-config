@@ -25,7 +25,7 @@ Flake output: `nixosConfigurations.maco`, user `l1ang70`.
 | Session         | **Hyprland** + UWSM/systemd         | Lua config in `home/l1ang70/hypr/hyprland.lua`; no `hyprland.conf` any more                        |
 | Shell           | **Noctalia**                        | bar + launcher + notifications + wallpaper + clipboard + session menu + lock screen in one process |
 | Theme           | **Catppuccin Mocha**                | GTK, icons, cursor, borders, Ghostty, greeter and lock screen share one palette                    |
-| Login           | greetd + ReGreet on cage            | same wallpaper and accent as the session                                                           |
+| Login           | greetd + Noctalia Greeter           | same wallpaper, Catppuccin palette, font and cursor as the session                                 |
 | Idle            | hypridle                            | 5 min → lock, 10 min → DPMS off; suspend is commented out (mini PC)                                |
 | Terminal        | Ghostty + fish + starship           | prompt and interactive setup ported from an older macOS dotfile set                                |
 | Editor          | Neovim                              | config cloned into `~/.config/nvim` at activation, so it stays editable                            |
@@ -42,7 +42,7 @@ The pieces that make the desktop look deliberate rather than default:
 | Wallpaper                  | `modules/desktop/wallpaper.nix` + Noctalia                         | pinned image at `/etc/wallpaper` (shared with the greeter); dropping `assets/wallpaper.jpg` overrides it without touching Nix |
 | GTK theme / icons / cursor | `home/l1ang70/default.nix`                                         | `catppuccin-gtk` (overridden from the default frappe/blue to **mocha**/blue), Papirus-Dark icons, Bibata cursors              |
 | Window look                | `hypr/hyprland.lua`                                                | `gaps_out 16`, `border_size 3`, gradient border, `blur size 10 passes 3`                                                      |
-| Login screen               | `modules/desktop/greeter.nix`                                      | ReGreet on cage: same wallpaper, Catppuccin theme, Maple Mono, Bibata cursor; `cageArgs = [ "-s" ]` keeps Ctrl+Alt+F* working |
+| Login screen               | `modules/desktop/greeter.nix`                                      | Noctalia Greeter: same wallpaper, Catppuccin palette, Maple Mono, Bibata cursor; auto-syncs appearance and monitor layout from Noctalia |
 | Lock screen                | Noctalia (`noctalia msg session lock`, also hypridle's `lock_cmd`) | hyprlock and its PAM service are gone                                                                                         |
 
 Ghostty keeps its own Catppuccin Mocha theme (`programs.ghostty`), so terminal, bar,
@@ -167,7 +167,7 @@ sudo nixos-install --flake /mnt/home/l1ang70/nix-config#maco
 
 ### 4. Log in
 
-greetd + ReGreet (cage) → pick the `Hyprland` session → `SUPER+T` opens a terminal.
+greetd + Noctalia Greeter → pick the `Hyprland` session → `SUPER+T` opens a terminal.
 
 ---
 

@@ -1,9 +1,10 @@
 # Single source of truth for the desktop wallpaper.
 #
 # It lives at a *system* path (/etc/wallpaper) instead of only inside the user's
-# home-manager config, because the login screen (ReGreet) runs as the `greeter` user and
-# cannot see anything under /home/l1ang70. hyprpaper, hyprlock and ReGreet all point here,
-# so changing the image changes the greeter, the lock screen and the desktop at once.
+# home-manager config, because the login screen (Noctalia Greeter) runs as the `greeter`
+# user and cannot see anything under /home/l1ang70. Noctalia (desktop + lock screen) and
+# Noctalia Greeter all point here, so changing the image changes the greeter, the lock
+# screen and the desktop at once.
 #
 # Drop an image at assets/wallpaper.jpg to override the downloaded one.
 { pkgs, ... }:

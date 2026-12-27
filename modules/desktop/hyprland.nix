@@ -22,7 +22,7 @@
   # `xdg.sounds` and the other shell prerequisites live in modules/desktop/shell.nix.
 
   # Wayland essentials (polkit/keyring) sit in the same attribute set as the services below.
-  # The login screen itself is ReGreet, see modules/desktop/greeter.nix.
+  # The login screen itself is Noctalia Greeter, see modules/desktop/greeter.nix.
   services = {
     gnome.gnome-keyring.enable = true; # browser/ssh/git credentials
     dbus.enable = true;

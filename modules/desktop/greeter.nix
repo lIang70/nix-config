@@ -1,87 +1,80 @@
-# Login screen: ReGreet on cage, instead of the TTY greeter (tuigreet).
+# Login screen: Noctalia Greeter, the greetd greeter from the Noctalia project.
 #
-# The point is consistency with the lock screen (Noctalia, driven by
-# `noctalia msg session lock`): same wallpaper (/etc/wallpaper), same Catppuccin Mocha
-# theme, same Maple Mono font, same Bibata cursor. ReGreet runs as the `greeter` user, so
-# all of that has to be installed at the system level - that is what the module below does.
+# It replaces ReGreet on cage and matches the Noctalia desktop shell and lock screen:
+# same wallpaper (/etc/wallpaper), Catppuccin Mocha palette, Maple Mono font and Bibata
+# cursor. The greeter runs as the `greeter` user before any user session exists, so
+# everything it reads has to be system-level. Noctalia Greeter ships its own wlroots
+# session wrapper (no cage needed) and discovers sessions under /run/current-system/sw.
 #
-# ReGreet's module also enables greetd and sets the session command itself.
+# The Noctalia module also enables greetd, accounts-daemon and Polkit, and writes
+# greeter.toml to /var/lib/noctalia-greeter/ on every activation.
 { pkgs, ... }:
-let
-  # nixpkgs ships catppuccin-gtk for frappe/blue by default; the desktop uses mocha/blue,
-  # so override it and reuse it for the user (home/l1ang70/default.nix) as well.
-  catppuccinGtk = pkgs.catppuccin-gtk.override {
-    variant = "mocha";
-    accents = [ "blue" ];
-    size = "standard";
-  };
-in
 {
-  # greetd starts before any user session exists, so it inherits none of the environment
-  # that environment.sessionVariables provides. ReGreet looks for sessions in
-  # $XDG_DATA_DIRS/wayland-sessions, so without this it finds an empty list: logging in then
-  # just drops you into a bare shell on the VT instead of starting Hyprland. The same
-  # variable is what lets it find the GTK theme, icon theme and cursor installed below.
-  systemd.services.greetd.environment.XDG_DATA_DIRS = "/run/current-system/sw/share";
-
-  services.displayManager.regreet = {
+  services.displayManager.noctalia-greeter = {
     enable = true;
 
-    # -s keeps VT switching enabled, i.e. Ctrl+Alt+F2 still gets you a getty. That is the
-    # way back in when the compositor refuses to start (no usable DRM device).
-    cageArgs = [ "-s" ];
+    # Allow `noctalia msg greeter-sync` (and the shell's [shell.greeter_sync] auto_sync)
+    # to push wallpaper/palette/monitor layout to the greeter through the constrained
+    # Polkit action without an authentication prompt. The module installs the matching
+    # rule and the pkexec wrapper.
+    passwordlessSyncUsers = [ "l1ang70" ];
 
     settings = {
-      background = {
-        path = "/etc/wallpaper";
-        fit = "Cover";
+      session.default = "Hyprland";
+
+      appearance = {
+        # A complete Synced palette is what makes Noctalia Greeter apply the custom
+        # corner radius and font below (built-in schemes always use radius scale 1.0 and
+        # the default font). These are the exact Catppuccin Mocha values the desktop
+        # shell uses, so the login screen matches desktop and lock screen.
+        scheme = "Synced";
+        theme_mode = "dark";
+        corner_radius_scale = 1.8;
+        font_family = "Maple Mono NF CN";
+        # Keep the color-scheme picker out of the way; the desktop palette is pinned.
+        scheme_selector_position = "hidden";
+        palette = {
+          primary = "#cba6f7";
+          on_primary = "#11111b";
+          secondary = "#fab387";
+          on_secondary = "#11111b";
+          tertiary = "#94e2d5";
+          on_tertiary = "#11111b";
+          error = "#f38ba8";
+          on_error = "#11111b";
+          surface = "#1e1e2e";
+          on_surface = "#cdd6f4";
+          surface_variant = "#313244";
+          on_surface_variant = "#a3b4eb";
+          outline = "#4c4f69";
+          shadow = "#11111b";
+          hover = "#94e2d5";
+          on_hover = "#11111b";
+        };
+        wallpaper = {
+          path = "/etc/wallpaper";
+          fill_mode = "crop";
+          # Soften the wavy wallpaper and wash it with surface color for readable text,
+          # mirroring the lock screen backdrop.
+          blur = 0.45;
+          tint = 0.35;
+        };
       };
-      GTK.application_prefer_dark_theme = true;
-      # Reboot/poweroff buttons in the greeter
-      commands = {
-        reboot = [
-          "systemctl"
-          "reboot"
-        ];
-        poweroff = [
-          "systemctl"
-          "poweroff"
-        ];
+
+      clock = {
+        time_format = "{:%H:%M}";
+        date_format = "%A · %d %B";
+        time_font_size = 64.0;
+        date_font_size = 15.0;
       };
+
+      cursor = {
+        theme = "Bibata-Modern-Classic";
+        size = 24;
+        path = "${pkgs.bibata-cursors}/share/icons";
+      };
+
+      keyboard.layout = "us";
     };
-
-    theme = {
-      name = "catppuccin-mocha-blue-standard";
-      package = catppuccinGtk;
-    };
-
-    iconTheme = {
-      name = "Papirus-Dark";
-      package = pkgs.papirus-icon-theme;
-    };
-
-    cursorTheme = {
-      name = "Bibata-Modern-Classic";
-      package = pkgs.bibata-cursors;
-    };
-
-    font = {
-      name = "Maple Mono NF CN";
-      package = pkgs.maple-mono.NF-CN;
-      size = 11;
-    };
-
-    # Round the panel and the entry so the greeter echoes the Noctalia bar pills and the
-    # lock screen's input field.
-    extraCss = ''
-      window, .background {
-        border-radius: 16px;
-      }
-
-      entry, button, .suggested-action {
-        border-radius: 10px;
-        padding: 6px 12px;
-      }
-    '';
   };
 }

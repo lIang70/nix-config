@@ -400,7 +400,14 @@ in
       enableFishIntegration = true;
     };
 
-    bat.enable = true;
+    bat = {
+      enable = true;
+      # Ghostty registers its bat syntax through programs.bat.config, which would make
+      # Home Manager manage ~/.config/bat/config as a read-only store symlink. Noctalia's
+      # bat template rewrites that file with the active theme, so keep it as the writable
+      # file seeded by noctaliaWritableConfigs; the Ghostty syntax package is still linked.
+      config = lib.mkForce { };
+    };
     eza.enable = true;
   };
 
@@ -417,6 +424,12 @@ in
       [shell.screen_corners]
       enabled = true
       size = 32
+
+      # Push wallpaper, palette, font and monitor layout to Noctalia Greeter whenever they
+      # change. modules/desktop/greeter.nix allows this user to run the sync helper without
+      # a password prompt.
+      [shell.greeter_sync]
+      auto_sync = true
 
       [theme]
       mode = "dark"
@@ -486,6 +499,128 @@ in
 
       [lockscreen]
       fingerprint = false
+      # Soft Catppuccin surface wash over the blurred wallpaper, matching the greeter.
+      blur_intensity = 0.45
+      tint_intensity = 0.35
+      tint_color = "surface"
+      # A calm single fade instead of the default pool of twelve random transitions.
+      transition = [ "fade" ]
+      transition_duration = 800.0
+      edge_smoothness = 0.5
+
+      # Lockscreen widgets mirror the Glyph desktop dashboard: dot-matrix clock, date and
+      # greeting on the left, calendar card on the right, and a rounded glass login box
+      # below. Positions assume the single 1920x1080 HDMI-A-1 output.
+      [lockscreen_widgets]
+      enabled = true
+      schema_version = 2
+      widget_order = [ "lock_clock", "lock_date", "lock_greeting", "lock_calendar", "lockscreen-login-box@HDMI-A-1" ]
+
+      [lockscreen_widgets.grid]
+      visible = true
+      cell_size = 16
+      major_interval = 4
+
+      [lockscreen_widgets.widget.lock_clock]
+      type = "clock"
+      output = "HDMI-A-1"
+      cx = 360.0
+      cy = 230.0
+      box_width = 640.0
+      box_height = 170.0
+      rotation = 0.0
+
+      [lockscreen_widgets.widget.lock_clock.settings]
+      clock_style = "digital"
+      format = "{:%H:%M}"
+      font_family = "Doto"
+      color = "on_surface"
+      shadow = true
+      center_text = true
+      background = false
+
+      [lockscreen_widgets.widget.lock_date]
+      type = "clock"
+      output = "HDMI-A-1"
+      cx = 360.0
+      cy = 340.0
+      box_width = 620.0
+      box_height = 30.0
+      rotation = 0.0
+
+      [lockscreen_widgets.widget.lock_date.settings]
+      clock_style = "digital"
+      format = "{:%A · %d %B}"
+      font_family = "Space Mono"
+      color = "on_surface_variant"
+      shadow = true
+      center_text = true
+      background = false
+
+      [lockscreen_widgets.widget.lock_greeting]
+      type = "label"
+      output = "HDMI-A-1"
+      cx = 360.0
+      cy = 470.0
+      box_width = 620.0
+      box_height = 120.0
+      rotation = 0.0
+
+      [lockscreen_widgets.widget.lock_greeting.settings]
+      title = "Welcome back,"
+      description = "l1ang70."
+      font_family = "Space Grotesk"
+      color = "on_surface"
+      opacity = 1.0
+      shadow = true
+      background = false
+
+      [lockscreen_widgets.widget.lock_calendar]
+      type = "calendar"
+      output = "HDMI-A-1"
+      cx = 1620.0
+      cy = 230.0
+      box_width = 430.0
+      box_height = 270.0
+      rotation = 0.0
+
+      [lockscreen_widgets.widget.lock_calendar.settings]
+      font_family = "Space Mono"
+      show_events = true
+      show_week_numbers = false
+      show_events_location = false
+      background = true
+      background_color = "surface_container"
+      background_opacity = 0.86
+      background_radius = 24.0
+      background_padding = 18.0
+
+      [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1"]
+      type = "login_box"
+      output = "HDMI-A-1"
+      cx = 960.0
+      cy = 898.0
+      box_width = 810.0
+      box_height = 196.0
+      rotation = 0.0
+
+      [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1".settings]
+      layout = "regular"
+      background_color = "surface_container"
+      background_opacity = 0.72
+      background_radius = 24.0
+      input_opacity = 0.9
+      input_radius = 12.0
+      center_password_text = false
+      show_session_buttons = true
+      show_media = true
+      show_media_controls = true
+      show_weather = true
+      show_login_button = true
+      show_password_reveal = true
+      show_unlock_hint = true
+      show_caps_lock = true
+      show_keyboard_layout = true
 
       [bar.main]
       position = "top"
