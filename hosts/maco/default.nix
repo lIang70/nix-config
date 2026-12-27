@@ -12,7 +12,6 @@
 
     # ---- core layer: shared by every machine ----
     ../../modules/core/nix.nix
-    ../../modules/core/neovim.nix
     ../../modules/core/locale.nix
     ../../modules/core/users.nix
 

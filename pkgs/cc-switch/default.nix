@@ -1,5 +1,5 @@
 # cc-switch GUI, packaged from source because nixpkgs still ships 3.16.5 while upstream
-# is on 4.0.47. Based on nixpkgs PR #582555 (cc-switch: 3.16.5 -> 4.0.25), which carries
+# is on 4.0.63. Based on nixpkgs PR #582555 (cc-switch: 3.16.5 -> 4.0.25), which carries
 # the v4 packaging fixes (desktop-file-utils, coreutils paths in the tests).
 {
   lib,
@@ -19,6 +19,7 @@
   pnpmConfigHook,
   wrapGAppsHook3,
 
+  aws-lc,
   glib-networking,
   libayatana-appindicator,
   libsoup_3,
@@ -30,7 +31,7 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "cc-switch";
-  version = "4.0.47";
+  version = "4.0.63";
 
   __structuredAttrs = true;
 
@@ -38,7 +39,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "farion1231";
     repo = "cc-switch";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-z6IZBEWls+UsauS2IYOBTFcILivVHS+rOAmLOfTZylY=";
+    hash = "sha256-Ohe7zPEG/m204Zqh24DF7IZWQZ5FYfqQ/imdOfeWdCg=";
   };
 
   pnpmDeps = fetchPnpmDeps {
@@ -71,7 +72,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoRoot = "src-tauri";
   buildAndTestSubdir = finalAttrs.cargoRoot;
 
-  cargoHash = "sha256-7jFk8Td7RHzFZ0Nrwl3S7B9zI1cq8eVQDp31arXHlCs=";
+  cargoHash = "sha256-W98fiIXjfySeS/iv+kO/j96pBRozW3E7AvjTRM7a0xA=";
 
   nativeBuildInputs = [
     cargo-tauri.hook
@@ -90,6 +91,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ];
 
   buildInputs = [
+    # aws-lc-sys >= 0.42 is forced onto the system library by nixpkgs' cargo hook
+    # (AWS_LC_SYS_USE_SYSTEM=1) and needs the library in buildInputs to find it.
+    aws-lc
     sqlite
     zstd
   ]

@@ -8,10 +8,15 @@
 #
 # The Noctalia module also enables greetd, accounts-daemon and Polkit, and writes
 # greeter.toml to /var/lib/noctalia-greeter/ on every activation.
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
+let
+  # 26.11 still ships Noctalia Greeter 1.7.1; the unstable pin carries 1.7.3.
+  unstablePkgs = inputs."nixpkgs-unstable".legacyPackages.${pkgs.stdenv.hostPlatform.system};
+in
 {
   services.displayManager.noctalia-greeter = {
     enable = true;
+    package = unstablePkgs.noctalia-greeter;
 
     # Allow `noctalia msg greeter-sync` (and the shell's [shell.greeter_sync] auto_sync)
     # to push wallpaper/palette/monitor layout to the greeter through the constrained

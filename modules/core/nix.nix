@@ -1,5 +1,6 @@
 {
   pkgs,
+  inputs,
   ...
 }:
 {
@@ -40,7 +41,8 @@
     git
     curl
     wget
-    neovim
+    # Neovim 0.13.0 from the unstable pin; 26.11 still ships 0.12.7.
+    inputs."nixpkgs-unstable".legacyPackages.${pkgs.stdenv.hostPlatform.system}.neovim
     unzip
     zip
     file

@@ -10,13 +10,14 @@ let
   # consumed as a flake input instead of being repackaged here.
   luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-  # cc-switch 4.0.47 from the local source package; 26.11 still ships 3.16.5.
+  # cc-switch 4.0.63 from the local source package; 26.11 and unstable still ship 3.16.5.
   ccSwitch = pkgs.callPackage ../../pkgs/cc-switch { };
 
-  # ArtCraft office apps that 26.11 does not backport, taken from the nixpkgs-unstable
-  # input (see flake.nix) rather than repackaged here. photocraft and filmcraft stay on
-  # nixpkgs: nixpkgs already carries the newest version it has for both, and bumping them
-  # by hand means a full rustPlatform rebuild with a fresh cargoHash, not a cache hit.
+  # Noctalia shell and ArtCraft office apps that 26.11 lags behind on, taken from the
+  # nixpkgs-unstable input (see flake.nix) rather than repackaged here. Filmcraft stays on
+  # 26.11: unstable still carries the same 0.20.1 (upstream is at 0.21.1 but nowhere
+  # packaged yet), and bumping it by hand would mean a full rustPlatform rebuild with a
+  # fresh cargoHash, not a cache hit.
   craftPkgs = inputs."nixpkgs-unstable".legacyPackages.${pkgs.stdenv.hostPlatform.system};
 
 in
@@ -45,7 +46,8 @@ in
     packages = with pkgs; [
       # desktop shell: bar, launcher, notifications, wallpaper, clipboard, session menu,
       # lock screen. Replaces waybar / anyrun / mako / wofi / wlogout / hyprpaper / hyprlock.
-      noctalia
+      # 5.8.0 from the unstable pin (26.11 still ships 5.6.0).
+      craftPkgs.noctalia
       # native Wayland file manager (GUI), same project family as noctalia
       luciole
       # browser: Google Chrome (unfree, allowed in modules/core/nix.nix). Wayland comes from
@@ -68,15 +70,13 @@ in
       vlc
       imv
       zathura
-      # ArtCraft office apps. 26.11 froze them at 0.18.1/0.19.1/0.18.1, so they come from
-      # the unstable pin; each package also ships its *-cli binary.
-      craftPkgs.wordcraft # 0.19.1
+      # ArtCraft office apps from the unstable pin; each package also ships its *-cli
+      # binary. 26.11 still lags behind on these.
+      craftPkgs.wordcraft # 0.21.0
       craftPkgs.gridcraft # 0.20.0
       craftPkgs.deckcraft # 0.20.0
-      # ArtCraft media apps. nixpkgs is already at the newest version it has for both
-      # (0.23.1 / 0.20.1), so they stay on the 26.11 pin; upstream is ahead (0.24.6 /
-      # 0.21.1) but nowhere packaged yet.
-      photocraft
+      craftPkgs.photocraft # 0.24.6
+      # ArtCraft filmcraft stays on the 26.11 pin: unstable still carries 0.20.1.
       filmcraft
       # media toolbox
       aria2

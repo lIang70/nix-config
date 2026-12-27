@@ -23,12 +23,14 @@
     # flake input instead of being repackaged here.
     luciole.url = "github:noctalia-dev/luciole";
 
-    # Second nixpkgs pin, used only for packages 26.11 never backports. Right now that is
-    # the three ArtCraft office apps (deckcraft 0.18.1 -> 0.20.0, gridcraft 0.19.1 ->
-    # 0.20.0, wordcraft 0.18.1 -> 0.19.1); home/l1ang70/default.nix reads them through
-    # `craftPkgs`. It deliberately does not follow `nixpkgs` - the newer recipe is the
-    # point. Both sides come from cache.nixos.org, so this costs a download, not a
-    # rebuild. `nix flake update nixpkgs-unstable` is the upgrade path.
+    # Second nixpkgs pin, used for packages 26.11 lags behind on: Neovim (0.13.0 vs
+    # 0.12.7), the Noctalia shell and greeter (5.8.0 / 1.7.3 vs 5.6.0 / 1.7.1) and the
+    # ArtCraft office apps (wordcraft 0.21.0, gridcraft 0.20.0, deckcraft 0.20.0,
+    # photocraft 0.24.6). home/l1ang70/default.nix reads most of them through `craftPkgs`,
+    # modules/core/nix.nix takes Neovim from it, and the greeter module uses the same pin
+    # for its package. It deliberately does not follow `nixpkgs` - the newer recipe is the
+    # point. Both sides come from cache.nixos.org, so this costs a download, not a rebuild.
+    # `nix flake update nixpkgs-unstable` is the upgrade path.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # Pi coding agent. nixpkgs does not package it at all (checked 2026-12: no `pi`
