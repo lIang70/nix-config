@@ -1,6 +1,6 @@
 # The 780M iGPU handles 1080p low/medium; high quality needs an eGPU over OCuLink.
-# Only the Steam stack is enabled - add lutris/heroic/wine/mangohud/gamescope back here if
-# they are ever needed.
+# Steam + the usual Linux gaming helpers: gamemode (CPU governor/renice), mangohud
+# (FPS/GPU overlay) and gamescope (FSR upscaling, micro-compositor).
 {
   config,
   lib,
@@ -21,5 +21,14 @@
       # only ever use Valve's Proton, and bump GE by running `nix flake update`.
       extraCompatPackages = [ pkgs.proton-ge-bin ];
     };
+
+    # `gamemoderun` talks to the gamemoded user service; mangohud is preloaded into
+    # the game (the nixpkgs package ships both 32- and 64-bit builds).
+    programs.gamemode.enable = true;
+
+    environment.systemPackages = with pkgs; [
+      mangohud
+      gamescope
+    ];
   };
 }
