@@ -296,9 +296,9 @@ in
         set -gx GOPATH $HOME/Devops/go
         set -gx GOPROXY https://goproxy.cn,https://goproxy.io,direct
 
-        # Rust: cargo's registry cache and `cargo install` binaries under ~/Devops as well.
-        # rustc/cargo come from nixpkgs (no rustup), so RUSTUP_HOME only matters if rustup is
-        # ever added; keeping it here means one place holds all Rust state.
+        # Rust: rustup manages toolchains and components, while Cargo owns its registry cache
+        # and `cargo install` binaries. Keep both kinds of mutable state under ~/Devops so
+        # they are easy to back up and wipe independently of the home directory.
         set -gx CARGO_HOME $HOME/Devops/rust/cargo
         set -gx RUSTUP_HOME $HOME/Devops/rust/rustup
 

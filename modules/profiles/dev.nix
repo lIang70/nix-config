@@ -30,20 +30,18 @@
       # comes from Mason; it still needs the compiler on PATH.
       zig
       shellcheck # keeps shell scripts honest, including the ones in this repo
-      # Rust: the complete nixpkgs toolchain, no rustup. rustc ships rustdoc and the
-      # rust-gdb/rust-lldb helpers, rustfmt ships cargo-fmt, clippy ships clippy-driver and
-      # cargo-clippy, so `cargo build/fmt/clippy` and both LSP and rustdoc work out of the
-      # box. rustup is deliberately absent: its proxies (rustc, cargo, rustfmt, clippy-driver,
-      # rust-analyzer, ...) would shadow these in PATH and need a network install before they
-      # run at all. For a nightly or a pinned version use a devshell (`nix shell nixpkgs#rustup`
-      # works for a one-off) or fenix / rust-overlay, never this list.
-      rustc
-      cargo
-      rust-analyzer
-      rustfmt
-      clippy
+      # Rust: rustup owns rustc/cargo and all toolchain components. Workspace projects use
+      # rust-toolchain.toml pins, and purr-kit checks its MSRV with `cargo +<version> test`.
+      # Do not add nixpkgs' rustc/cargo/rustfmt/clippy/rust-analyzer here: rustup provides
+      # proxies under all those names, and two providers would conflict or shadow each other.
+      # Toolchains live under $RUSTUP_HOME (see home/l1ang70/default.nix) and remain mutable
+      # rustup state rather than Nix generations. Outside a pinned project, select a default
+      # with `rustup default <version>`; install the LSP into a toolchain with
+      # `rustup component add rust-analyzer` when needed. Take the newest rustup from the
+      # nixpkgs-unstable pin (1.29.4 vs 1.29.3 on nixos-26.11).
+      inputs."nixpkgs-unstable".legacyPackages.${pkgs.stdenv.hostPlatform.system}.rustup
       # cargo-deny: license / advisory / duplicate-dependency checks (`cargo deny check`).
-      # Built from the same nixpkgs as the toolchain above, so there is no second Rust.
+      # This standalone Nix package does not add another compiler toolchain to PATH.
       cargo-deny
       openssl # headers for the many `*-sys` crates that link OpenSSL
       # scripting / services

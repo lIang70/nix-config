@@ -258,9 +258,14 @@ home-manager surface before the next rebuild does.
 - Flatpak comes from `services.flatpak.enable` (`modules/desktop/flatpak.nix`), not from
   `environment.systemPackages`; add Flathub once with
   `flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo`.
-- **Rust** is the nixpkgs stable toolchain (`rustc`, `cargo`, `rust-analyzer`, `rustfmt`,
-  `clippy`, `openssl` headers) because `my.dev.enable = true`. Anything needing a pinned
-  version or nightly belongs in a per-project devshell via fenix / rust-overlay.
+- **Rust** uses `rustup` from the `nixpkgs-unstable` pin because `my.dev.enable = true`
+  (1.29.4, versus 1.29.3 on `nixos-26.11`). rustup owns `rustc`,
+  `cargo`, `rust-analyzer`, `rustfmt` and `clippy`; projects can pin a toolchain with
+  `rust-toolchain.toml`, and MSRV checks use `cargo +<version>`. Nix still supplies native
+  build dependencies such as OpenSSL headers and the standalone `cargo-deny` package. Toolchains
+  and components are mutable state under `~/Devops/rust/rustup`, not Nix generations: select the
+  default with `rustup default <version>` and install components such as `rust-analyzer` with
+  `rustup component add`.
 - **Containers are Docker only** (`virtualisation.docker` in `modules/profiles/dev.nix`,
   user in the `docker` group). Podman is deliberately not enabled. The `docker` group is
   root-equivalent — that is the price of not prefixing every command with `sudo`.
